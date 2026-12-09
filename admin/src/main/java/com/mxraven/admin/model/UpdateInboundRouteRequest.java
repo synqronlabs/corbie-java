@@ -2,7 +2,7 @@ package com.mxraven.admin.model;
 
 /**
  * Request body for
- * {@code PUT /v2/tenants/{slug}/inbound-routes/{route_id}}.
+ * {@code PUT /v1/tenants/{slug}/inbound-routes/{route_id}}.
  *
  * @param mtaListenerId identifier of the MTA listener that routes inbound mail
  * @param domainName inbound domain name

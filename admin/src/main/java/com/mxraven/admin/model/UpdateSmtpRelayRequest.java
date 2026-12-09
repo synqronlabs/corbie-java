@@ -1,7 +1,7 @@
 package com.mxraven.admin.model;
 
 /**
- * Request body for {@code PUT /v2/tenants/{slug}/smtp-relays/{relay_id}}. This
+ * Request body for {@code PUT /v1/tenants/{slug}/smtp-relays/{relay_id}}. This
  * is a full replacement of the relay configuration and credentials.
  *
  * @param displayName human-readable relay name

@@ -95,7 +95,7 @@ class RoutingScriptsClientTest {
     @Test
     void readsThePublishedScriptAndItsRevision() throws Exception {
         ListenerScript script = scripts.get();
-        assertEquals("/v2/tenants/acme/listeners/l1/script", path.get());
+        assertEquals("/v1/tenants/acme/listeners/l1/script", path.get());
         assertTrue(script.bodyAccess());
         assertEquals(ListenerType.MTA, script.listenerType());
         assertNotNull(script.published());
@@ -103,7 +103,7 @@ class RoutingScriptsClientTest {
         assertEquals(1, script.published().dependencies().endpoint().size());
 
         ScriptRevision revision = scripts.getRevision(3);
-        assertEquals("/v2/tenants/acme/listeners/l1/script/revisions/3", path.get());
+        assertEquals("/v1/tenants/acme/listeners/l1/script/revisions/3", path.get());
         assertEquals(3, revision.revision());
         assertTrue(revision.publishable());
         assertEquals("error", revision.diagnostics().get(0).severity().wire());
@@ -113,7 +113,7 @@ class RoutingScriptsClientTest {
     void deletesThePublishedScript() throws Exception {
         ListenerScript script = scripts.delete();
         assertEquals("DELETE", method.get());
-        assertEquals("/v2/tenants/acme/listeners/l1/script", path.get());
+        assertEquals("/v1/tenants/acme/listeners/l1/script", path.get());
         assertEquals(ListenerType.MTA, script.listenerType());
     }
 
@@ -132,23 +132,23 @@ class RoutingScriptsClientTest {
     @Test
     void simulatesPublishesRollsBackExportsAndSetsBodyAccess() throws Exception {
         ScriptSimulationResult result = scripts.simulate(3, SimulateScriptRevisionRequest.empty());
-        assertEquals("/v2/tenants/acme/listeners/l1/script/revisions/3/simulate", path.get());
+        assertEquals("/v1/tenants/acme/listeners/l1/script/revisions/3/simulate", path.get());
         assertEquals(ScriptIntentKind.REJECT, result.terminal().kind());
         assertEquals(1, result.intents().size());
 
         assertEquals(ScriptRevisionStatus.PUBLISHED, scripts.publish(3).published().status());
-        assertEquals("/v2/tenants/acme/listeners/l1/script/revisions/3/publish", path.get());
+        assertEquals("/v1/tenants/acme/listeners/l1/script/revisions/3/publish", path.get());
 
         scripts.rollback(2);
-        assertEquals("/v2/tenants/acme/listeners/l1/script/rollback", path.get());
+        assertEquals("/v1/tenants/acme/listeners/l1/script/rollback", path.get());
         assertEquals("{\"revision\":2}", body.get());
 
         ExportedListenerScript exported = scripts.export();
-        assertEquals("/v2/tenants/acme/listeners/l1/script/export", path.get());
+        assertEquals("/v1/tenants/acme/listeners/l1/script/export", path.get());
         assertEquals(3, exported.revision());
 
         scripts.setBodyAccess(false);
-        assertEquals("/v2/tenants/acme/listeners/l1/script/body-access", path.get());
+        assertEquals("/v1/tenants/acme/listeners/l1/script/body-access", path.get());
         assertEquals("{\"enabled\":false}", body.get());
     }
 

@@ -1,13 +1,17 @@
 package com.mxraven.admin;
 
 import com.mxraven.admin.model.AutoReplyTemplateContent;
+import com.mxraven.admin.model.ConnectedAppInstallation;
 import com.mxraven.admin.model.EffectiveTenantQuotas;
 import com.mxraven.admin.model.InboundRoutingOutcome;
 import com.mxraven.admin.model.InboundRoutingOutcomeDisposition;
 import com.mxraven.admin.model.ListenerData;
+import com.mxraven.admin.model.MailAnalyticsMetrics;
 import com.mxraven.admin.model.ListenerType;
+import com.mxraven.admin.model.Tenant;
 import com.mxraven.admin.model.TenantDedicatedIPPool;
 import com.mxraven.admin.model.TenantQuotaUsage;
+import com.mxraven.admin.model.TenantStatus;
 import com.mxraven.admin.model.SimulationFixture;
 import com.mxraven.admin.model.TenantSuppressionData;
 import com.mxraven.admin.model.WebhookEndpointData;
@@ -62,14 +66,55 @@ class ModernContractModelsTest {
 
         TenantQuotaUsage usage = client.json().readValue("""
                 {"submission_listeners":1,"mta_listeners":2,"domains":3,"inbound_routes":4,
-                 "api_keys":5,"script_source_bytes":4096,"smtp_relays":6,
+                 "listener_credentials":5,"script_source_bytes":4096,"smtp_relays":6,
                  "storage_integrations":7,"http_endpoints":8,"auto_reply_templates":9,
-                 "identity_providers":10,"manual_tenant_suppressions":11,"recipient_sets":12,
+                 "manual_tenant_suppressions":11,"recipient_sets":12,
                  "recipient_set_members":13,"dedicated_ip_leases":14,
                  "dedicated_ip_addresses":15}""",
                 TenantQuotaUsage.class);
         assertEquals(4096, usage.scriptSourceBytes());
         assertEquals(8, usage.httpEndpoints());
+        assertEquals(5, usage.listenerCredentials());
+    }
+
+    @Test
+    void mapsTheTenantLifecycleAndHolds() throws Exception {
+        Tenant tenant = client.json().readValue("""
+                {"id":"t1","slug":"acme","status":"closed","created_at":"2026-01-01T00:00:00Z",
+                 "closed_at":"2026-02-01T00:00:00Z",
+                 "held":{"access":false,"outbound":true}}""",
+                Tenant.class);
+        assertEquals(TenantStatus.CLOSED, tenant.status());
+        assertEquals("2026-02-01T00:00:00Z", tenant.closedAt());
+        assertFalse(tenant.held().access());
+        assertTrue(tenant.held().outbound());
+    }
+
+    @Test
+    void mapsTheConnectedAppInstallationFields() throws Exception {
+        ConnectedAppInstallation installation = client.json().readValue("""
+                {"id":"i1","app_name":"Risk bot","client_id":"client-1",
+                 "scopes":["connected_apps.read"],"approved_at":"2026-01-01T00:00:00Z",
+                 "last_used_at":null}""",
+                ConnectedAppInstallation.class);
+        assertEquals("Risk bot", installation.appName());
+        assertEquals("client-1", installation.clientId());
+        assertEquals("connected_apps.read", installation.scopes().get(0));
+        assertEquals("2026-01-01T00:00:00Z", installation.approvedAt());
+    }
+
+    @Test
+    void mapsTheUsageUnitsMetric() throws Exception {
+        MailAnalyticsMetrics metrics = client.json().readValue("""
+                {"accepted_messages":{"total":1,"submission":1,"mta":0},
+                 "egress_tasks":1,"data_bytes":10,"usage_units":1,
+                 "terminal_outcomes":{"succeeded":1,"failed":0,"expired":0,"suppressed":0},
+                 "delivery_success_rate":{"numerator":1,"denominator":1,"value":1.0},
+                 "smtp_responses":{"successful":1,"temporary_failure":0,"permanent_failure":0},
+                 "feedback":{"dsn":0,"arf":0,"one_click_unsubscribe":0,"tenant_training":0},
+                 "suppressions_applied":0}""",
+                MailAnalyticsMetrics.class);
+        assertEquals(1, metrics.usageUnits());
     }
 
     @Test

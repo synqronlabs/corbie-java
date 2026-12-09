@@ -1,7 +1,7 @@
 package com.mxraven.admin.model;
 
 /**
- * Request body for {@code PUT /v2/tenants/{slug}/storage-integrations/{integration_id}}.
+ * Request body for {@code PUT /v1/tenants/{slug}/storage-integrations/{integration_id}}.
  * This is a full replacement of the integration configuration and credentials.
  *
  * @param displayName    human-readable integration name

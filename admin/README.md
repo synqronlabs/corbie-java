@@ -1,13 +1,13 @@
 # mxRaven Admin SDK (Java)
 
 The `admin` module is the Java client for the mxRaven **control-plane REST API**. It
-manages a workspace end to end: domains, listeners, per-listener routing scripts,
-connected applications, API keys, suppressions, recipient sets, auto-reply
-templates, forwarding destinations, inbound routes, relays, storage
-integrations, webhook endpoints, identity providers, quotas, rate limits,
-governance, mail analytics, plus the public auth login context.
+manages a workspace end to end: members and invites, API tokens, domains,
+listeners, per-listener routing scripts, connected applications, listener
+credentials, suppressions, recipient sets, auto-reply templates, forwarding
+destinations, inbound routes, relays, storage integrations, webhook endpoints,
+deliverability, quotas, rate limits, governance, and mail analytics.
 
-It mirrors the same `/v2` surface the customer dashboard uses, with typed
+It mirrors the same `/v1` surface the customer dashboard uses, with typed
 request/response models and a small dependency footprint (Jackson only).
 
 - Group / artifact: `com.mxraven` / `admin`
@@ -85,9 +85,10 @@ public class AdminExample {
         // Bind a tenant once. Every tenant-scoped family hangs off the Workspace.
         Workspace ws = admin.workspace("my-workspace");
 
-        // Workspace identity and provisioning state.
+        // Workspace lifecycle state and holds.
         Tenant tenant = ws.tenant();
-        System.out.println(tenant.slug() + " " + tenant.status() + " " + tenant.provisioningState());
+        System.out.println(tenant.slug() + " " + tenant.status()
+                + " accessHeld=" + tenant.held().access());
 
         // List domains. Paged<T> is Iterable and follows cursor pages lazily.
         for (Domain domain : ws.domains().list()) {
@@ -113,19 +114,19 @@ when the client created it.
 
 ## Authentication and client configuration
 
-The control plane authenticates every request with a bearer token (JWT or opaque
-access token) issued by ZITADEL. The token is sent as
+The control plane authenticates every request with a bearer token: a workspace
+API token or a session token. The token is sent as
 `Authorization: Bearer <token>` on every request.
 
 ```java
-// Uses the default base URL (https://api.mxraven.com).
+// Uses the default base URL (https://api.corbie.sh).
 AdminClient admin = new AdminClient(accessToken);
 
 // Or point at another environment:
 AdminClient selfHosted = new AdminClient("https://api.example.com", accessToken);
 ```
 
-Public operations work with a blank token: `admin.auth().loginContext(...)` and
+Public operations work with a blank token:
 `ws.smtpForwardDestinations().confirm(...)`.
 
 Authorization is enforced by the control plane. A request the token is not
@@ -145,21 +146,21 @@ allowed to perform fails with `403` and a `PermissionDeniedException`.
 | `AdminClient(String baseUrl, String token, HttpClient http, ObjectMapper json)` | Custom transport and codecs |
 
 `baseUrl` is normalised by stripping trailing slashes; when omitted it defaults
-to `AdminClient.DEFAULT_BASE_URL` (`"https://api.mxraven.com"`). A blank or
-missing `apiVersion` falls back to `AdminClient.DEFAULT_API_VERSION` (`"v2"`).
+to `AdminClient.DEFAULT_BASE_URL` (`"https://api.corbie.sh"`). A blank or
+missing `apiVersion` falls back to `AdminClient.DEFAULT_API_VERSION` (`"v1"`).
 
 ### API version
 
 Every client-relative path is prefixed with the configured API version in one
 place. Client code never hardcodes the version. `"/tenants/acme/domains"` becomes
-`/v2/tenants/acme/domains` by default. Paths that already carry the prefix are
+`/v1/tenants/acme/domains` by default. Paths that already carry the prefix are
 left untouched.
 
 ```java
-AdminClient admin = new AdminClient("https://api.mxraven.com", token, "v2");
+AdminClient admin = new AdminClient("https://api.corbie.sh", token, "v1");
 
-admin.baseUrl();        // https://api.mxraven.com
-admin.apiVersion();     // v2
+admin.baseUrl();        // https://api.corbie.sh
+admin.apiVersion();     // v1
 admin.json();           // the Jackson ObjectMapper in use
 admin.rateLimitConfig();
 ```
@@ -183,7 +184,7 @@ RateLimitConfig rateLimits = RateLimitConfig.builder()
         .maxBackoff(Duration.ofMinutes(1))        // default 60s
         .build();
 
-AdminClient admin = new AdminClient("https://api.mxraven.com", token, rateLimits);
+AdminClient admin = new AdminClient("https://api.corbie.sh", token, rateLimits);
 
 RateLimitConfig.defaults();   // retry up to 3 times, honour Retry-After
 RateLimitConfig.disabled();   // surface 429 immediately
@@ -198,7 +199,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 ObjectMapper mapper = new ObjectMapper();
 
-AdminClient admin = new AdminClient("https://api.mxraven.com", token, http, mapper);
+AdminClient admin = new AdminClient("https://api.corbie.sh", token, http, mapper);
 ```
 
 This constructor uses the default API version and rate-limit config.
@@ -207,12 +208,14 @@ This constructor uses the default API version and rate-limit config.
 
 ## Client structure
 
-`AdminClient` is the connection plus the public `auth()` family.
-`admin.workspace(slug)` binds a tenant and exposes every tenant-scoped collection.
+`AdminClient` is the connection. `admin.workspace(slug)` binds a tenant and
+exposes every tenant-scoped collection.
 
 | Owner | Accessor | Client | Manages |
 | --- | --- | --- | --- |
-| `Workspace` | `tenant()` | `Tenant` | Workspace identity and provisioning state |
+| `Workspace` | `tenant()` | `Tenant` | Workspace lifecycle state and holds |
+| `Workspace` | `members()` | `MembersClient` | Members, roles, and invites |
+| `Workspace` | `apiTokens()` | `APITokensClient` | Workspace API tokens |
 | `Workspace` | `domains()` | `DomainsClient` | Sending-domain onboarding and DNS verification |
 | `Workspace` | `listeners()` | `ListenersClient` | Submission and MTA listeners |
 | `Workspace` | `suppressions()` | `SuppressionsClient` | Tenant recipient suppressions |
@@ -223,13 +226,12 @@ This constructor uses the default API version and rate-limit config.
 | `Workspace` | `smtpRelays()` | `SmtpRelaysClient` | Tenant SMTP relay integrations |
 | `Workspace` | `storageIntegrations()` | `StorageIntegrationsClient` | Tenant object-storage integrations |
 | `Workspace` | `webhookEndpoints()` | `WebhookEndpointsClient` | Webhook endpoints, signing secrets, and stored credentials for `mx.http` |
-| `Workspace` | `connectedApps()` | `ConnectedAppsClient` | Connected-application installs and consent previews |
-| `Workspace` | `identityProviders()` | `IdentityProvidersClient` | Tenant external identity providers |
+| `Workspace` | `connectedApps()` | `ConnectedAppsClient` | Connected-application installations |
+| `Workspace` | `deliverability()` | `DeliverabilityClient` | Workspace reputation state |
 | `Workspace` | `quotas()` | `QuotasClient` | Effective tenant quotas and usage |
 | `Workspace` | `mtaRateLimits()` | `MtaRateLimitsClient` | Tenant MTA rate-limit override |
 | `Workspace` | `governance()` | `GovernanceClient` | Audit log, inbound routing outcomes, dedicated IP pools, resource search |
 | `Workspace` | `mailAnalytics()` | `MailAnalyticsClient` | Mail activity and delivery aggregates |
-| `AdminClient` | `auth()` | `AuthClient` | Public tenant login context |
 
 `Workspace` is a lightweight binding. It holds the slug and a client reference,
 so creating one per request is cheap. Use `admin.workspace("a")` and
@@ -269,7 +271,7 @@ Every entity exposes three things:
 - **operations** - `reload()`, mutations (`replace`, `update`, `setActive`,
   `rotateSecret`, ...), and `delete()`.
 - **children** - strictly-owned collections and singletons:
-  `listener.routingScripts()`, `listener.apiKeys()`,
+  `listener.routingScripts()`, `listener.credentials()`,
   `listener.sendingDomainPolicy()`, `listener.mtaRateLimit()`,
   `set.members()`, `domain.listenerGrants()`.
 
@@ -430,7 +432,8 @@ Every exception carries `status()`, `code()` (stable, branch on this), `title()`
   `UpdateAutoReplyTemplateRequest.textBody`/`htmlBody`). Passing `null` sends an
   explicit `null` to clear the stored value.
 - Create-only secrets are returned once and never on reads:
-  `IssuedAPIKey.secret()` and `IssuedWebhookEndpoint.signingSecret()`. Store them
+  `IssuedListenerCredential.secret()`, `IssuedAPIToken.token()`, and
+  `IssuedWebhookEndpoint.signingSecret()`. Store them
   immediately.
 - Every `*Request` record exposes a fluent builder, and request-taking operations
   also accept a `Consumer<Builder>` configurator. `build()` fails fast on missing
@@ -450,17 +453,65 @@ Every method throws `java.io.IOException` for transport failures and
 | Method | Endpoint |
 | --- | --- |
 | `String slug()` | - |
-| `Tenant tenant()` | `GET /v2/tenants/{slug}` |
+| `Tenant tenant()` | `GET /v1/tenants/{slug}` |
+
+### Members - `ws.members()`
+
+| Method | Endpoint |
+| --- | --- |
+| `Paged<Member> list()` | `GET /v1/tenants/{slug}/members` |
+| `Member replaceRole(String userId, MemberRole role)` | `PUT .../members/{user_id}` |
+| `void remove(String userId)` | `DELETE .../members/{user_id}` |
+| `Paged<Invite> listInvites()` | `GET .../members/invites` |
+| `Invite createInvite(CreateInviteRequest)` / `(Consumer<Builder>)` | `POST .../members/invites` |
+| `void revokeInvite(String inviteId)` | `DELETE .../members/invites/{invite_id}` |
+| `Member confirmInvite(String inviteId)` | `POST .../members/invites/{invite_id}/confirm` |
+
+`Member` data: `userId()`, `displayName()`, `email()`, `role()`, `joinedAt()`.
+`Invite` data: `id()`, `email()`, `role()`, `status()`, `expiresAt()`,
+`createdAt()`, `acceptedBy()`. Reads need `members.read`; writes need
+`members.write`. Only an owner changes an owner.
+
+```java
+for (Member member : ws.members().list()) {
+    System.out.println(member.displayName() + " " + member.role());
+}
+
+Invite invite = ws.members().createInvite(i -> i
+        .email("new@example.com")
+        .role(MemberRole.OPERATOR));
+ws.members().revokeInvite(invite.id());
+```
+
+### API tokens - `ws.apiTokens()`
+
+| Method | Endpoint |
+| --- | --- |
+| `Paged<APIToken> list()` | `GET /v1/tenants/{slug}/api-tokens` |
+| `IssuedAPIToken create(CreateAPITokenRequest)` / `(Consumer<Builder>)` | `POST .../api-tokens` |
+| `void revoke(String tokenId)` | `DELETE .../api-tokens/{token_id}` |
+
+`APIToken` data: `id()`, `name()`, `scopes()`, `createdBy()`, `createdAt()`,
+`expiresAt()`, `lastUsedAt()`. `IssuedAPIToken` adds the one-time `token()`.
+Listing never returns the bearer value; store it when created.
+
+```java
+IssuedAPIToken issued = ws.apiTokens().create(t -> t
+        .name("CI")
+        .scopes(List.of("domains.read")));
+System.out.println(issued.token());   // shown once
+ws.apiTokens().revoke(issued.apiToken().id());
+```
 
 ### Domains - `ws.domains()`
 
 | Method | Endpoint |
 | --- | --- |
-| `Paged<Domain> list()` | `GET /v2/tenants/{slug}/domains` |
+| `Paged<Domain> list()` | `GET /v1/tenants/{slug}/domains` |
 | `DomainQuery query()` | builder for the above |
-| `Domain get(String domainId)` | `GET /v2/tenants/{slug}/domains/{id}` |
-| `Domain create(String domainName)` | `POST /v2/tenants/{slug}/domains` |
-| `Domain create(String domainName, String dmarcReportAddress)` | `POST /v2/tenants/{slug}/domains` |
+| `Domain get(String domainId)` | `GET /v1/tenants/{slug}/domains/{id}` |
+| `Domain create(String domainName)` | `POST /v1/tenants/{slug}/domains` |
+| `Domain create(String domainName, String dmarcReportAddress)` | `POST /v1/tenants/{slug}/domains` |
 
 `DomainQuery`: `search(String)`, `status(DomainStatus)`, `spfVerified(boolean)`,
 `dkimVerified(boolean)`, `dmarcVerified(boolean)`, `sendingEnabled(boolean)`,
@@ -487,11 +538,11 @@ for (DomainListenerGrant grant : d.listenerGrants()) {
 
 | Method | Endpoint |
 | --- | --- |
-| `Paged<Listener> list()` | `GET /v2/tenants/{slug}/listeners` |
+| `Paged<Listener> list()` | `GET /v1/tenants/{slug}/listeners` |
 | `ListenerQuery query()` | builder for the above |
-| `Listener get(String listenerId)` | `GET /v2/tenants/{slug}/listeners/{id}` |
-| `Listener create(Consumer<CreateListenerRequest.Builder>)` | `POST /v2/tenants/{slug}/listeners` |
-| `Listener create(CreateListenerRequest)` | `POST /v2/tenants/{slug}/listeners` |
+| `Listener get(String listenerId)` | `GET /v1/tenants/{slug}/listeners/{id}` |
+| `Listener create(Consumer<CreateListenerRequest.Builder>)` | `POST /v1/tenants/{slug}/listeners` |
+| `Listener create(CreateListenerRequest)` | `POST /v1/tenants/{slug}/listeners` |
 | `List<Listener> listMtaListeners()` | all pages, filtered to MTA |
 | `List<Listener> listSubmissionListeners()` | all pages, filtered to submission |
 
@@ -510,7 +561,7 @@ Operations: `reload()`, `rename(String)`,
 `notificationSetting()`, `updateNotifications(boolean)`,
 `updateNotifications(Consumer<UpdateListenerNotificationsRequest.Builder>)`,
 `updateNotifications(UpdateListenerNotificationsRequest)`, `delete()`.
-Children: `routingScripts()`, `apiKeys()`, `sendingDomainPolicy()`, `mtaRateLimit()`.
+Children: `routingScripts()`, `credentials()`, `sendingDomainPolicy()`, `mtaRateLimit()`.
 
 A new listener has no routing script and uses the listener-type default:
 submission listeners deliver through the shared pool, and MTA listeners drop
@@ -597,25 +648,25 @@ gone: accepted messages, delivery attempts, and sampled routing-script faults ar
 stream in the `mail` module. Webhook endpoints remain as the destinations a
 script names in `mx.http`.
 
-### API keys - `listener.apiKeys()`
+### Listener credentials - `listener.credentials()`
 
 | Method | Endpoint |
 | --- | --- |
-| `Paged<APIKey> list()` | `GET .../{listener}/api-keys` |
-| `IssuedAPIKey create()` | `POST .../{listener}/api-keys` |
+| `Paged<ListenerCredential> list()` | `GET .../{listener}/credentials` |
+| `IssuedListenerCredential create()` | `POST .../{listener}/credentials` |
 
-`APIKey` data: `id()`, `tenantId()`, `listenerId()`, `username()`.
-`IssuedAPIKey` additionally carries the one-time `secret()`.
-`APIKey` operations: `delete()`. There is no single-key read.
-A submission listener's key authenticates SMTP submission; an MTA listener's
-key authenticates the client notification channel.
+`ListenerCredential` data: `id()`, `tenantId()`, `listenerId()`, `username()`.
+`IssuedListenerCredential` additionally carries the one-time `secret()`.
+`ListenerCredential` operations: `delete()`. There is no single-credential read.
+A submission listener's credential authenticates SMTP submission; an MTA
+listener's credential authenticates the client notification channel.
 
 ```java
-IssuedAPIKey key = listener.apiKeys().create();
-System.out.println(key.username() + " " + key.secret());   // store the secret now
+IssuedListenerCredential credential = listener.credentials().create();
+System.out.println(credential.username() + " " + credential.secret());   // store the secret now
 
-for (APIKey k : listener.apiKeys().list()) {
-    k.delete();
+for (ListenerCredential c : listener.credentials().list()) {
+    c.delete();
 }
 ```
 
@@ -643,11 +694,11 @@ listener throws `IllegalStateException` locally instead of a `422`.
 
 | Method | Endpoint |
 | --- | --- |
-| `Paged<TenantSuppression> list()` | `GET /v2/tenants/{slug}/suppressions` |
+| `Paged<TenantSuppression> list()` | `GET /v1/tenants/{slug}/suppressions` |
 | `SuppressionQuery query()` | builder for the above |
 | `TenantSuppression get(String emailAddress)` | `GET .../suppressions/{email}` |
-| `TenantSuppression create(Consumer<CreateTenantSuppressionRequest.Builder>)` | `POST /v2/tenants/{slug}/suppressions` |
-| `TenantSuppression create(CreateTenantSuppressionRequest)` | `POST /v2/tenants/{slug}/suppressions` |
+| `TenantSuppression create(Consumer<CreateTenantSuppressionRequest.Builder>)` | `POST /v1/tenants/{slug}/suppressions` |
+| `TenantSuppression create(CreateTenantSuppressionRequest)` | `POST /v1/tenants/{slug}/suppressions` |
 
 `SuppressionQuery`: `search(String)`, `reason(SuppressionReason)`,
 `pageSize(int)`, `pageToken(String)`, `list()`.
@@ -670,10 +721,10 @@ ws.suppressions().create(s -> s
 
 | Method | Endpoint |
 | --- | --- |
-| `Paged<RecipientSet> list()` | `GET /v2/tenants/{slug}/recipient-sets` |
+| `Paged<RecipientSet> list()` | `GET /v1/tenants/{slug}/recipient-sets` |
 | `RecipientSetQuery query()` | builder for the above |
-| `RecipientSet create(Consumer<CreateRecipientSetRequest.Builder>)` | `POST /v2/tenants/{slug}/recipient-sets` |
-| `RecipientSet create(CreateRecipientSetRequest)` | `POST /v2/tenants/{slug}/recipient-sets` |
+| `RecipientSet create(Consumer<CreateRecipientSetRequest.Builder>)` | `POST /v1/tenants/{slug}/recipient-sets` |
+| `RecipientSet create(CreateRecipientSetRequest)` | `POST /v1/tenants/{slug}/recipient-sets` |
 | `RecipientSet getByRef(String setRef)` | `GET .../recipient-sets/{set_ref}` |
 
 `RecipientSetQuery`: `search(String)`, `pageSize(int)`, `pageToken(String)`,
@@ -719,7 +770,7 @@ for (RecipientSetMember member : set.members().list()) {
 
 | Method | Endpoint |
 | --- | --- |
-| `Paged<AutoReplyTemplate> list()` | `GET /v2/tenants/{slug}/auto-reply-templates` |
+| `Paged<AutoReplyTemplate> list()` | `GET /v1/tenants/{slug}/auto-reply-templates` |
 | `AutoReplyTemplate create(Consumer<CreateAutoReplyTemplateRequest.Builder>)` | `POST .../auto-reply-templates` |
 | `AutoReplyTemplate create(CreateAutoReplyTemplateRequest)` | `POST .../auto-reply-templates` |
 | `AutoReplyTemplate get(String templateId)` | `GET .../auto-reply-templates/{id}` |
@@ -745,10 +796,10 @@ tpl.setActive(true);
 
 | Method | Endpoint |
 | --- | --- |
-| `Paged<SmtpForwardDestination> list()` | `GET /v2/tenants/{slug}/smtp-forward-destinations` |
+| `Paged<SmtpForwardDestination> list()` | `GET /v1/tenants/{slug}/smtp-forward-destinations` |
 | `SmtpForwardDestination create(Consumer<CreateSmtpForwardDestinationRequest.Builder>)` | `POST .../smtp-forward-destinations` |
 | `SmtpForwardDestination create(CreateSmtpForwardDestinationRequest)` | `POST .../smtp-forward-destinations` |
-| `SmtpForwardDestinationConfirmation confirm(String token)` | `POST /v2/smtp-forward-destination-verifications/confirm` (public) |
+| `SmtpForwardDestinationConfirmation confirm(String token)` | `POST /v1/smtp-forward-destination-verifications/confirm` (public) |
 | `SmtpForwardDestinationConfirmation confirm(Consumer<ConfirmSmtpForwardDestinationRequest.Builder>)` | public confirm |
 | `SmtpForwardDestinationConfirmation confirm(ConfirmSmtpForwardDestinationRequest)` | public confirm |
 | `SmtpForwardDestination get(String destinationId)` | `GET .../{id}` |
@@ -764,7 +815,7 @@ Operations: `reload()`, `sendVerification()`, `delete()`.
 
 | Method | Endpoint |
 | --- | --- |
-| `Paged<InboundRoute> list()` | `GET /v2/tenants/{slug}/inbound-routes` |
+| `Paged<InboundRoute> list()` | `GET /v1/tenants/{slug}/inbound-routes` |
 | `InboundRouteQuery query()` | builder for the above |
 | `InboundRoute create(Consumer<CreateInboundRouteRequest.Builder>)` | `POST .../inbound-routes` |
 | `InboundRoute create(CreateInboundRouteRequest)` | `POST .../inbound-routes` |
@@ -785,7 +836,7 @@ Operations: `reload()`, `update(String mtaListenerId, String domainName)`,
 
 | Method | Endpoint |
 | --- | --- |
-| `Paged<SmtpRelay> list()` | `GET /v2/tenants/{slug}/smtp-relays` |
+| `Paged<SmtpRelay> list()` | `GET /v1/tenants/{slug}/smtp-relays` |
 | `SmtpRelay create(Consumer<CreateSmtpRelayRequest.Builder>)` | `POST .../smtp-relays` |
 | `SmtpRelay create(CreateSmtpRelayRequest)` | `POST .../smtp-relays` |
 | `SmtpRelay get(String relayId)` | `GET .../smtp-relays/{id}` |
@@ -802,7 +853,7 @@ Operations: `reload()`, `update(Consumer<UpdateSmtpRelayRequest.Builder>)`,
 
 | Method | Endpoint |
 | --- | --- |
-| `Paged<StorageIntegration> list()` | `GET /v2/tenants/{slug}/storage-integrations` |
+| `Paged<StorageIntegration> list()` | `GET /v1/tenants/{slug}/storage-integrations` |
 | `StorageIntegration create(Consumer<CreateStorageIntegrationRequest.Builder>)` | `POST .../storage-integrations` |
 | `StorageIntegration create(CreateStorageIntegrationRequest)` | `POST .../storage-integrations` |
 | `StorageIntegration get(String integrationId)` | `GET .../{id}` |
@@ -820,7 +871,7 @@ Operations: `reload()`,
 
 | Method | Endpoint |
 | --- | --- |
-| `Paged<WebhookEndpoint> list()` | `GET /v2/tenants/{slug}/webhook-endpoints` |
+| `Paged<WebhookEndpoint> list()` | `GET /v1/tenants/{slug}/webhook-endpoints` |
 | `IssuedWebhookEndpoint create(Consumer<CreateWebhookEndpointRequest.Builder>)` | `POST .../webhook-endpoints` |
 | `IssuedWebhookEndpoint create(CreateWebhookEndpointRequest)` | `POST .../webhook-endpoints` |
 | `WebhookEndpoint get(String endpointId)` | `GET .../webhook-endpoints/{id}` |
@@ -861,78 +912,50 @@ endpoint.setCredential(SetWebhookEndpointCredentialRequest.of("X-API-Key", "sk-1
 
 | Method | Endpoint |
 | --- | --- |
-| `Paged<ConnectedAppInstallation> list()` | `GET /v2/tenants/{slug}/connected-apps` |
-| `ConnectedAppInstallation create(CreateConnectedAppInstallationRequest)` | `POST .../connected-apps` |
-| `ConnectedAppInstallation get(String installationId)` | `GET .../connected-apps/{installation_id}` |
+| `List<ConnectedAppInstallation> list()` | `GET /v1/tenants/{slug}/connected-apps` |
 | `void revoke(String installationId)` | `DELETE .../connected-apps/{installation_id}` |
-| `ConnectedAppDeviceAuthorization getDeviceAuthorization(String userCode)` | `GET .../connected-apps/device-authorization/{user_code}` |
-| `ConnectedAppAuthorizationRequest getAuthorizationRequest(String clientId, String redirectUri)` | `GET .../connected-apps/authorization-request` |
 
-Device and browser authorization lookups are consent previews: they approve
-nothing. `create(...)` records (or replaces) the installation grant, and
-`revoke(...)` ends access immediately while retaining the grant as history.
+`ConnectedAppInstallation` data: `id()`, `appName()`, `clientId()`,
+`scopes()`, `approvedAt()`, `lastUsedAt()`. Listing needs
+`connected_apps.read`; revoking needs `connected_apps.write`. The endpoint is
+not paginated, and revoking ends access immediately while retaining the grant
+as history.
 
 ```java
-ConnectedAppDeviceAuthorization pending = ws.connectedApps()
-        .getDeviceAuthorization("ABCD-1234");
-ConnectedAppInstallation installation = ws.connectedApps().create(
-        CreateConnectedAppInstallationRequest.of(
-                pending.appId(),
-                pending.requestedScopes().stream().map(ConnectedAppScope::scope).toList()));
+for (ConnectedAppInstallation installation : ws.connectedApps().list()) {
+    System.out.println(installation.appName() + " " + installation.scopes());
+}
+ws.connectedApps().revoke("installation-id");
 ```
 
-### Identity providers - `ws.identityProviders()`
+### Deliverability - `ws.deliverability()`
 
 | Method | Endpoint |
 | --- | --- |
-| `Paged<TenantIdentityProvider> list()` | `GET /v2/tenants/{slug}/identity-providers` |
-| `TenantIdentityProvider get(String idpId)` | `GET .../identity-providers/{idp_id}` |
-| `TenantIdentityProvider create(Consumer<CreateTenantIdentityProviderRequest.Builder>)` | `POST .../identity-providers` (OIDC, `202`) |
-| `TenantIdentityProvider create(CreateTenantIdentityProviderRequest)` | `POST .../identity-providers` |
-| `TenantIdentityProvider createOAuth(CreateTenantOAuthIdentityProviderRequest)` / `(Consumer<...>)` | `POST .../identity-providers/oauth` |
-| `TenantIdentityProvider createJwt(CreateTenantJwtIdentityProviderRequest)` / `(Consumer<...>)` | `POST .../identity-providers/jwt` |
-| `TenantIdentityProvider createSaml(CreateTenantSamlIdentityProviderRequest)` / `(Consumer<...>)` | `POST .../identity-providers/saml` |
-| `TenantIdentityProvider createLdap(CreateTenantLdapIdentityProviderRequest)` / `(Consumer<...>)` | `POST .../identity-providers/ldap` |
-| `TenantIdentityProvider createGoogle(CreateTenantGoogleIdentityProviderRequest)` / `(Consumer<...>)` | `POST .../identity-providers/google` |
-| `TenantIdentityProvider createAzureAd(CreateTenantAzureAdIdentityProviderRequest)` / `(Consumer<...>)` | `POST .../identity-providers/azure-ad` |
-| `TenantIdentityProvider createGitHub(CreateTenantGitHubIdentityProviderRequest)` / `(Consumer<...>)` | `POST .../identity-providers/github` |
-| `TenantIdentityProvider createGitHubEnterpriseServer(CreateTenantGitHubEnterpriseServerIdentityProviderRequest)` / `(Consumer<...>)` | `POST .../identity-providers/github-enterprise-server` |
-| `TenantIdentityProvider createGitLab(CreateTenantGitLabIdentityProviderRequest)` / `(Consumer<...>)` | `POST .../identity-providers/gitlab` |
-| `TenantIdentityProvider createGitLabSelfHosted(CreateTenantGitLabSelfHostedIdentityProviderRequest)` / `(Consumer<...>)` | `POST .../identity-providers/gitlab-self-hosted` |
-| `TenantIdentityProvider createApple(CreateTenantAppleIdentityProviderRequest)` / `(Consumer<...>)` | `POST .../identity-providers/apple` |
-| `IdentityProvisioning getProvisioning()` | `GET .../identity-provisioning` |
-| `IdentityProvisioning updateProvisioning(List<String> roles)` | `PUT .../identity-provisioning` |
-| `IdentityProvisioning updateProvisioning(UpdateIdentityProvisioningRequest)` | `PUT .../identity-provisioning` |
-| `IdentityProvisioning updateProvisioning(Consumer<UpdateIdentityProvisioningRequest.Builder>)` | `PUT .../identity-provisioning` |
-| `IdentityAccessClaim claimAccess()` | `POST .../identity/claim-access` |
-| `TenantIdentityProvider setAutoGrant(String idpId, boolean enabled)` | `PUT .../identity-providers/{idp_id}/auto-grant` |
+| `TenantReputation reputation()` | `GET /v1/tenants/{slug}/reputation` |
 
-`TenantIdentityProvider` data: `id()`, `tenantId()`, `idpRef()`, `displayName()`,
-`providerType()`, `zitadelProviderId()`, `issuer()`, `clientId()`, `scopes()`,
-`providerConfig()`, `autoGrantRoles()`, `isActive()`, `lifecycleStatus()`.
-Operations: `reload()`, `setAutoGrant(boolean)`, `delete()` (`202`).
+`TenantReputation` data: `tenantId()`, `score()`,
+`consecutiveNegativeCount()`, `successfulDeliveryCount()`,
+`successesSinceNegative()`, `negativeFeedbackCount()`, `lastPositiveAt()`,
+`lastNegativeAt()`, `updatedAt()`. A workspace without recorded history scores
+`100`. Reading needs `tenant.read`.
 
 ```java
-TenantIdentityProvider idp = ws.identityProviders().create(i -> i
-        .displayName("Corporate SSO")
-        .providerType(IdentityProviderType.OIDC)
-        .issuer("https://idp.example.com")
-        .clientId("client-id")
-        .clientSecret("client-secret"));
-idp.setAutoGrant(true);
+TenantReputation reputation = ws.deliverability().reputation();
+System.out.println(reputation.score());
 ```
 
 ### Quotas - `ws.quotas()`
 
 | Method | Endpoint |
 | --- | --- |
-| `TenantQuota get()` | `GET /v2/tenants/{slug}/quotas` |
+| `TenantQuota get()` | `GET /v1/tenants/{slug}/quotas` |
 
 ### MTA rate limits - `ws.mtaRateLimits()`
 
 | Method | Endpoint |
 | --- | --- |
-| `MTARateLimitOverride get()` | `GET /v2/tenants/{slug}/mta-rate-limit-override` |
+| `MTARateLimitOverride get()` | `GET /v1/tenants/{slug}/mta-rate-limit-override` |
 | `MTARateLimitOverride put(MTARateLimitPolicy)` | `PUT .../mta-rate-limit-override` |
 | `void delete()` | `DELETE .../mta-rate-limit-override` |
 
@@ -942,7 +965,7 @@ Listener-level overrides live on `listener.mtaRateLimit()`.
 
 | Method | Endpoint |
 | --- | --- |
-| `Paged<AuditLog> listAuditLog()` | `GET /v2/tenants/{slug}/audit-log` |
+| `Paged<AuditLog> listAuditLog()` | `GET /v1/tenants/{slug}/audit-log` |
 | `AuditLogQuery auditQuery()` | builder for the above |
 | `Paged<InboundRoutingOutcome> listInboundRoutingOutcomes()` | `GET .../inbound-routing-outcomes` |
 | `InboundRoutingOutcomeQuery inboundRoutingOutcomeQuery()` | builder for the above |
@@ -982,7 +1005,7 @@ for (TenantResourceSearchResult hit : ws.governance().searchQuery()
 
 ### Mail analytics - `ws.mailAnalytics()`
 
-All operations are `GET /v2/tenants/{slug}/mail-analytics/{operation}` with a
+All operations are `GET /v1/tenants/{slug}/mail-analytics/{operation}` with a
 required `start_at`/`end_at` interval. Metric and dimension arguments are the
 `MailAnalyticsMetric` / `MailAnalyticsDimension` enums.
 
@@ -1021,17 +1044,6 @@ MailAnalyticsSeries series = ws.mailAnalytics().getMailAnalyticsSeries(
         "2026-09-02T00:00:00Z",
         MailAnalyticsMetric.DATA_BYTES,
         MailAnalyticsDimension.STREAM);
-```
-
-### Auth - `admin.auth()`
-
-| Method | Endpoint |
-| --- | --- |
-| `TenantLoginContext loginContext(String tenantSlug)` | `GET /v2/auth/tenants/{slug}/login-context` (public) |
-
-```java
-TenantLoginContext context = admin.auth().loginContext("my-workspace");
-System.out.println(context.workspaceRef() + " " + context.displayName());
 ```
 
 ---
@@ -1077,8 +1089,12 @@ JsonNode body = response.body();
 Typed request and response models live in `com.mxraven.admin.model`. Notable
 records include:
 
-- Tenancy: `Tenant`, `TenantStatus`, `TenantProvisioningState`, `TenantQuota`,
+- Tenancy: `Tenant`, `TenantStatus`, `TenantHeld`, `TenantQuota`,
   `TenantQuotaUsage`, `EffectiveTenantQuotas`, `TenantDedicatedIPPool`.
+- Members and tokens: `Member`, `MemberRole`, `Invite`, `InviteStatus`,
+  `CreateInviteRequest`, `ReplaceMemberRequest`, `APIToken`, `IssuedAPIToken`,
+  `CreateAPITokenRequest`.
+- Deliverability: `TenantReputation`.
 - Domains: `Domain`, `DomainData`, `DomainStatus`, `DomainListenerGrant`,
   `DnsInstructionRecord`, `DnsRecordType`, `CreateDomainRequest`,
   `ReplaceDomainRequest`.
@@ -1094,11 +1110,9 @@ records include:
   `RollbackListenerScriptRequest`, `UpdateListenerScriptBodyAccessRequest`,
   `ExportedListenerScript`, `SimulationFixture`, `SimulationHeader`,
   `SimulationAttachment`, `SimulationHTTPStub`, `SimulateScriptRevisionRequest`.
-- Connected applications: `ConnectedAppInstallation`,
-  `ConnectedAppInstallationStatus`, `ConnectedAppGrantor`, `ConnectedAppScope`,
-  `CreateConnectedAppInstallationRequest`, `ConnectedAppDeviceAuthorization`,
-  `ConnectedAppAuthorizationRequest`.
-- API keys: `APIKey`, `APIKeyData`, `IssuedAPIKey`.
+- Connected applications: `ConnectedAppInstallation`.
+- Listener credentials: `ListenerCredential`, `ListenerCredentialData`,
+  `IssuedListenerCredential`.
 - Sending-domain policy: `SendingDomainPolicy`, `SendingDomainPolicyGrant`,
   `SendingDomainPolicyGrantRequest`, `SendingDomainSubdomainScope`,
   `ReplaceSendingDomainPolicyRequest`.
@@ -1132,20 +1146,6 @@ records include:
 - Webhooks: `WebhookEndpoint`, `WebhookEndpointData`, `IssuedWebhookEndpoint`,
   `CreateWebhookEndpointRequest`, `UpdateWebhookEndpointRequest`,
   `SetWebhookEndpointCredentialRequest`.
-- Identity: `TenantIdentityProvider`, `TenantIdentityProviderData`,
-  `IdentityProviderType`, `IdentityProviderLifecycleStatus`, `IdentityProvisioning`,
-  `IdentityAccessClaim`, `IdpAutoLinking`, `LdapAttributes`, `ProviderOptions`,
-  `CreateTenantIdentityProviderRequest`, `CreateTenantOAuthIdentityProviderRequest`,
-  `CreateTenantJwtIdentityProviderRequest`, `CreateTenantSamlIdentityProviderRequest`,
-  `CreateTenantLdapIdentityProviderRequest`, `CreateTenantGoogleIdentityProviderRequest`,
-  `CreateTenantAzureAdIdentityProviderRequest`,
-  `CreateTenantGitHubIdentityProviderRequest`,
-  `CreateTenantGitHubEnterpriseServerIdentityProviderRequest`,
-  `CreateTenantGitLabIdentityProviderRequest`,
-  `CreateTenantGitLabSelfHostedIdentityProviderRequest`,
-  `CreateTenantAppleIdentityProviderRequest`,
-  `UpdateIdentityProvisioningRequest`, `UpdateIdentityProviderAutoGrantRequest`,
-  `SamlBinding`, `SamlNameIdFormat`, `SamlSignatureAlgorithm`, `AzureAdTenantType`.
 - MTA rate limits: `MTARateLimitPolicy`, `MTARateLimitOverride`,
   `MtaRateLimitScope`, `MtaRateLimitSource`.
 - Governance: `AuditLog`, `AuditActorKind`, `AuditStatus`,
@@ -1155,7 +1155,6 @@ records include:
 - Mail analytics: the `MailAnalytics*` family, including metrics, dimensions,
   buckets, breakdowns, series, lifecycle, listener overviews, latency and
   task-size statistics.
-- Auth: `TenantLoginContext`.
 - Shared: `Problem`, `ProblemError`, `RequestSupport`.
 
 Timestamps are ISO-8601 strings. Contract enums expose `wire()` and

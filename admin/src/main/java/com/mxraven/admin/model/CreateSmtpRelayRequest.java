@@ -3,7 +3,7 @@ package com.mxraven.admin.model;
 import java.util.regex.Pattern;
 
 /**
- * Request body for {@code POST /v2/tenants/{slug}/smtp-relays}.
+ * Request body for {@code POST /v1/tenants/{slug}/smtp-relays}.
  *
  * @param relayRef    immutable human-readable relay reference
  * @param displayName human-readable relay name

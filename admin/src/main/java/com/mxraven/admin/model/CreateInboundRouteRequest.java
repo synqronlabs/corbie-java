@@ -1,7 +1,7 @@
 package com.mxraven.admin.model;
 
 /**
- * Request body for {@code POST /v2/tenants/{slug}/inbound-routes}.
+ * Request body for {@code POST /v1/tenants/{slug}/inbound-routes}.
  *
  * @param mtaListenerId          listener that receives the routed mail
  * @param domainName             inbound domain name

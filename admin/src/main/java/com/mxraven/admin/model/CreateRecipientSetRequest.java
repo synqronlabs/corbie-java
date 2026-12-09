@@ -3,7 +3,7 @@ package com.mxraven.admin.model;
 import java.util.regex.Pattern;
 
 /**
- * Request body for {@code POST /v2/tenants/{slug}/recipient-sets}.
+ * Request body for {@code POST /v1/tenants/{slug}/recipient-sets}.
  *
  * @param setRef immutable recipient-set reference
  * @param displayName optional human-readable set name

@@ -62,13 +62,13 @@ class WebhookCredentialsTest {
         WebhookEndpoint updated = endpoint.setCredential(
                 SetWebhookEndpointCredentialRequest.of("X-API-Key", "sk-123"));
         assertEquals("PUT", method.get());
-        assertEquals("/v2/tenants/acme/webhook-endpoints/e1/credential", path.get());
+        assertEquals("/v1/tenants/acme/webhook-endpoints/e1/credential", path.get());
         assertEquals("{\"header\":\"X-API-Key\",\"value\":\"sk-123\"}", body.get());
         assertEquals("X-API-Key", updated.credentialHeader());
 
         updated.deleteCredential();
         assertEquals("DELETE", method.get());
-        assertEquals("/v2/tenants/acme/webhook-endpoints/e1/credential", path.get());
+        assertEquals("/v1/tenants/acme/webhook-endpoints/e1/credential", path.get());
     }
 
     @Test

@@ -3,7 +3,7 @@ package com.mxraven.admin.model;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
- * Request body for {@code PUT /v2/tenants/{slug}/domains/{domain_id}}. This is a
+ * Request body for {@code PUT /v1/tenants/{slug}/domains/{domain_id}}. This is a
  * full replacement of the writable domain configuration; pass {@code null} for
  * {@code dmarcReportAddress} to clear it.
  *

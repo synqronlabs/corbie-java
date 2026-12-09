@@ -6,7 +6,7 @@ package com.mxraven.admin.model;
  * @param acceptedMessages accepted message counts by channel
  * @param egressTasks number of egress tasks
  * @param dataBytes egress data bytes
- * @param billableUnits billable units
+ * @param usageUnits usage units
  * @param terminalOutcomes terminal outcome counts
  * @param deliverySuccessRate successful-delivery rate
  * @param smtpResponses SMTP response counts
@@ -17,7 +17,7 @@ public record MailAnalyticsMetrics(
         MailAnalyticsAcceptedMessages acceptedMessages,
         long egressTasks,
         long dataBytes,
-        long billableUnits,
+        long usageUnits,
         MailAnalyticsTerminalOutcomes terminalOutcomes,
         MailAnalyticsRate deliverySuccessRate,
         MailAnalyticsSMTPResponses smtpResponses,

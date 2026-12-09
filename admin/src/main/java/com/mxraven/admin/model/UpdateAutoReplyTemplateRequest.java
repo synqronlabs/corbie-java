@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * Request body for
- * {@code PUT /v2/tenants/{slug}/auto-reply-templates/{template_id}}.
+ * {@code PUT /v1/tenants/{slug}/auto-reply-templates/{template_id}}.
  *
  * <p>Replaces all writable fields; {@code textBody} and {@code htmlBody} may be
  * null.

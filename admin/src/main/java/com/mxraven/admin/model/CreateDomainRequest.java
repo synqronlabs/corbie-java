@@ -1,7 +1,7 @@
 package com.mxraven.admin.model;
 
 /**
- * Request body for {@code POST /v2/tenants/{slug}/domains}.
+ * Request body for {@code POST /v1/tenants/{slug}/domains}.
  *
  * @param domainName          domain to onboard for outbound sending
  * @param dmarcReportAddress  optional DMARC aggregate report mailbox

@@ -240,7 +240,7 @@ public class ManageWorkspace {
         AdminClient admin = new AdminClient("your-access-token");
         Workspace ws = admin.workspace("my-workspace");
 
-        // Workspace identity and provisioning state.
+        // Workspace lifecycle state and holds.
         Tenant tenant = ws.tenant();
         System.out.println(tenant.slug() + " " + tenant.status());
 
@@ -272,7 +272,7 @@ public class ManageWorkspace {
 ```
 
 `AdminClient` is `AutoCloseable`. Listeners expose child clients for routing
-rules, API keys, sending-domain policy, and MTA rate limits. For authentication,
+rules, listener credentials, sending-domain policy, and MTA rate limits. For authentication,
 pagination, typed filters, error handling, and every other resource family, see
 [`admin/README.md`](admin/README.md). For sending and receiving mail, see
 [`mail/README.md`](mail/README.md).
@@ -313,7 +313,7 @@ jars or the normal build, so they never affect the published artifacts.
 The `mail` examples cover sending (text/HTML, attachments, raw messages),
 consuming notifications, endpoint-call verification, MIME parsing, and feedback. The `admin` examples cover
 domains, listeners, pagination and filters, error handling, and workspace
-identity.
+lifecycle state.
 
 ## Contributing
 

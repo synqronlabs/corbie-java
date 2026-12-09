@@ -1,7 +1,7 @@
 package com.mxraven.admin.model;
 
 /**
- * Request body for {@code PUT /v2/tenants/{slug}/webhook-endpoints/{endpoint_id}}.
+ * Request body for {@code PUT /v1/tenants/{slug}/webhook-endpoints/{endpoint_id}}.
  *
  * @param displayName human-readable endpoint name
  * @param targetUrl   HTTPS URL that routing scripts call with mx.http

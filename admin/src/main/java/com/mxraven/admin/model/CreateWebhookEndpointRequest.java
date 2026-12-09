@@ -3,7 +3,7 @@ package com.mxraven.admin.model;
 import java.util.regex.Pattern;
 
 /**
- * Request body for {@code POST /v2/tenants/{slug}/webhook-endpoints}.
+ * Request body for {@code POST /v1/tenants/{slug}/webhook-endpoints}.
  *
  * @param webhookRef  immutable human-readable webhook reference
  * @param displayName human-readable endpoint name

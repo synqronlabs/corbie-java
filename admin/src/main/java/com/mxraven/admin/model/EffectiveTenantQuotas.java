@@ -12,15 +12,14 @@ package com.mxraven.admin.model;
  * @param maxMtaListeners maximum MTA listeners allowed
  * @param maxDomains maximum domains allowed
  * @param maxInboundRoutes maximum inbound routes allowed
- * @param maxApiKeys maximum API keys allowed
- * @param maxApiKeysPerListener maximum API keys per listener
+ * @param maxListenerCredentials maximum listener credentials allowed
+ * @param maxListenerCredentialsPerListener maximum listener credentials per listener
  * @param maxScriptSourceBytes maximum total routing-script source bytes allowed
  * @param maxScriptRevisionsPerListener maximum retained routing-script revisions per listener
  * @param maxSmtpRelays maximum SMTP relays allowed
  * @param maxStorageIntegrations maximum storage integrations allowed
- * @param maxHttpEndpoints maximum webhook endpoints available to mx.http allowed
+ * @param maxHttpEndpoints maximum HTTP endpoints allowed
  * @param maxAutoReplyTemplates maximum auto-reply templates allowed
- * @param maxIdentityProviders maximum identity providers allowed
  * @param maxManualTenantSuppressions maximum manual tenant suppressions allowed
  * @param maxRecipientSets maximum recipient sets allowed
  * @param maxRecipientSetMembers maximum recipient-set members allowed
@@ -47,17 +46,6 @@ package com.mxraven.admin.model;
  * @param reputationUnsubscribeThreshold unsubscribe count threshold
  * @param reputationRecoveryQuietPeriodSeconds quiet period before recovery in seconds
  * @param reputationRecoverySuccessesPerPoint successful sends required per recovery point
- * @param abuseControlEnabled whether abuse control is enabled
- * @param abuseAutoPauseEnabled whether automatic pausing on abuse is enabled
- * @param abuseEvaluationWindowSeconds abuse evaluation window in seconds
- * @param abuseMinEgressTasks minimum egress tasks before abuse evaluation
- * @param abuseSuppressedSendRateThreshold suppressed-send rate abuse threshold
- * @param abuseSuppressionAppliedRateThreshold suppression-applied rate abuse threshold
- * @param abuseSpamComplaintRateThreshold spam-complaint rate abuse threshold
- * @param abuseHardBounceRateThreshold hard-bounce rate abuse threshold
- * @param abusePolicyViolationRateThreshold policy-violation rate abuse threshold
- * @param abuseUnsubscribeRateThreshold unsubscribe rate abuse threshold
- * @param abuseLowReputationScoreThreshold low reputation score abuse threshold
  */
 public record EffectiveTenantQuotas(
         String profileId,
@@ -68,15 +56,14 @@ public record EffectiveTenantQuotas(
         Integer maxMtaListeners,
         Integer maxDomains,
         Integer maxInboundRoutes,
-        Integer maxApiKeys,
-        Integer maxApiKeysPerListener,
+        Integer maxListenerCredentials,
+        Integer maxListenerCredentialsPerListener,
         Integer maxScriptSourceBytes,
         Integer maxScriptRevisionsPerListener,
         Integer maxSmtpRelays,
         Integer maxStorageIntegrations,
         Integer maxHttpEndpoints,
         Integer maxAutoReplyTemplates,
-        Integer maxIdentityProviders,
         Integer maxManualTenantSuppressions,
         Integer maxRecipientSets,
         Integer maxRecipientSetMembers,
@@ -102,16 +89,5 @@ public record EffectiveTenantQuotas(
         Long reputationUnsubscribeWindowSeconds,
         Long reputationUnsubscribeThreshold,
         Long reputationRecoveryQuietPeriodSeconds,
-        Long reputationRecoverySuccessesPerPoint,
-        Boolean abuseControlEnabled,
-        Boolean abuseAutoPauseEnabled,
-        Long abuseEvaluationWindowSeconds,
-        Long abuseMinEgressTasks,
-        Double abuseSuppressedSendRateThreshold,
-        Double abuseSuppressionAppliedRateThreshold,
-        Double abuseSpamComplaintRateThreshold,
-        Double abuseHardBounceRateThreshold,
-        Double abusePolicyViolationRateThreshold,
-        Double abuseUnsubscribeRateThreshold,
-        Integer abuseLowReputationScoreThreshold) {
+        Long reputationRecoverySuccessesPerPoint) {
 }

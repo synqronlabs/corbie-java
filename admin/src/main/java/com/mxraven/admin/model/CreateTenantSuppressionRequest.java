@@ -1,7 +1,7 @@
 package com.mxraven.admin.model;
 
 /**
- * Request body for {@code POST /v2/tenants/{slug}/suppressions}.
+ * Request body for {@code POST /v1/tenants/{slug}/suppressions}.
  *
  * @param emailAddress email address to suppress
  * @param reason optional suppression reason; one of {@code unsubscribe} or

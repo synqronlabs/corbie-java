@@ -1,5 +1,5 @@
 /**
- * Data models for the mxRaven control-plane v2 REST API.
+ * Data models for the Corbie control-plane v1 REST API.
  *
  * <p>It holds the immutable request bodies sent by the {@code *Client} types,
  * the wire records that back the hydrated {@link com.mxraven.admin.Entity}

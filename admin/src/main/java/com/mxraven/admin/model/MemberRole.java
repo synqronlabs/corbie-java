@@ -3,24 +3,18 @@ package com.mxraven.admin.model;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** Tenant identity-provisioning state. */
-public enum TenantProvisioningState {
-    /** Provisioning has not started. */
-    PENDING("pending"),
-    /** Provisioning is in progress. */
-    PROVISIONING("provisioning"),
-    /** Provisioning completed successfully. */
-    READY("ready"),
-    /** Provisioning failed. */
-    FAILED("failed"),
-    /** The tenant is being deleted. */
-    DELETING("deleting"),
-    /** The tenant is deleted. */
-    DELETED("deleted");
+/** Role held by a workspace member. */
+public enum MemberRole {
+    /** Manages members and closes the workspace. */
+    OWNER("owner"),
+    /** Holds every permission except owner-only operations. */
+    ADMIN("admin"),
+    /** Configures mail. */
+    OPERATOR("operator");
 
     private final String wire;
 
-    TenantProvisioningState(String wire) {
+    MemberRole(String wire) {
         this.wire = wire;
     }
 
@@ -42,15 +36,15 @@ public enum TenantProvisioningState {
      * @throws IllegalArgumentException if the value is unknown
      */
     @JsonCreator
-    public static TenantProvisioningState fromWire(String value) {
+    public static MemberRole fromWire(String value) {
         if (value == null) {
             return null;
         }
-        for (TenantProvisioningState candidate : values()) {
+        for (MemberRole candidate : values()) {
             if (candidate.wire.equals(value)) {
                 return candidate;
             }
         }
-        throw new IllegalArgumentException("unknown TenantProvisioningState value: " + value);
+        throw new IllegalArgumentException("unknown MemberRole value: " + value);
     }
 }

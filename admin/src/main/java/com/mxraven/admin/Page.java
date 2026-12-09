@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * One page of a v2 cursor-paginated collection.
+ * One page of a v1 cursor-paginated collection.
  *
  * <p>Most callers never touch this type: {@link Paged} hides pagination behind
  * iteration. This is the low-level escape hatch, reached through

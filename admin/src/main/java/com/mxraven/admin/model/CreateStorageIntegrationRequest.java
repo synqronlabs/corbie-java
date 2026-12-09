@@ -3,7 +3,7 @@ package com.mxraven.admin.model;
 import java.util.regex.Pattern;
 
 /**
- * Request body for {@code POST /v2/tenants/{slug}/storage-integrations}.
+ * Request body for {@code POST /v1/tenants/{slug}/storage-integrations}.
  *
  * @param storageRef    immutable human-readable storage reference
  * @param displayName   human-readable integration name

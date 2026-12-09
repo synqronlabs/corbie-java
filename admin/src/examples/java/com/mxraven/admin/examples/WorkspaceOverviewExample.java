@@ -3,10 +3,10 @@ package com.mxraven.admin.examples;
 import com.mxraven.admin.AdminClient;
 import com.mxraven.admin.Workspace;
 import com.mxraven.admin.model.Tenant;
-import com.mxraven.admin.model.TenantLoginContext;
+import com.mxraven.admin.model.TenantReputation;
 
 /**
- * Reads workspace identity and the public login context.
+ * Reads workspace identity and deliverability state.
  *
  * <p>Run with:
  * {@code ./gradlew :admin:runExample -Pexample=com.mxraven.admin.examples.WorkspaceOverviewExample}
@@ -23,11 +23,11 @@ public final class WorkspaceOverviewExample {
             Tenant tenant = ws.tenant();
             System.out.println("slug=" + tenant.slug()
                     + " status=" + tenant.status()
-                    + " provisioning=" + tenant.provisioningState());
+                    + " accessHeld=" + tenant.held().access()
+                    + " outboundHeld=" + tenant.held().outbound());
 
-            TenantLoginContext login = admin.auth().loginContext("my-workspace");
-            System.out.println("workspaceRef=" + login.workspaceRef()
-                    + " displayName=" + login.displayName());
+            TenantReputation reputation = ws.deliverability().reputation();
+            System.out.println("score=" + reputation.score());
         }
     }
 }

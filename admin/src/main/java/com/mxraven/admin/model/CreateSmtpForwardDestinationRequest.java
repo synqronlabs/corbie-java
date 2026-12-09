@@ -4,7 +4,7 @@ import java.util.regex.Pattern;
 
 /**
  * Request body for
- * {@code POST /v2/tenants/{slug}/smtp-forward-destinations}.
+ * {@code POST /v1/tenants/{slug}/smtp-forward-destinations}.
  *
  * @param destinationRef immutable destination reference
  * @param displayName human-readable destination name

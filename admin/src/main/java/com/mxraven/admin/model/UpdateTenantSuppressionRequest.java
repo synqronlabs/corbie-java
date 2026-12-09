@@ -3,7 +3,7 @@ package com.mxraven.admin.model;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
- * Request body for {@code PUT /v2/tenants/{slug}/suppressions/{email_address}}.
+ * Request body for {@code PUT /v1/tenants/{slug}/suppressions/{email_address}}.
  *
  * @param reason replacement suppression reason; null clears it
  */

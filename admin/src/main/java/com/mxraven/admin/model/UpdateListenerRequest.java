@@ -1,7 +1,7 @@
 package com.mxraven.admin.model;
 
 /**
- * Request body for {@code PUT /v2/tenants/{slug}/listeners/{listener_id}}.
+ * Request body for {@code PUT /v1/tenants/{slug}/listeners/{listener_id}}.
  * Only the display name is writable through this operation.
  *
  * @param displayName new human-readable listener name

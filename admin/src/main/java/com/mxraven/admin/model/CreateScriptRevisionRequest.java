@@ -1,7 +1,7 @@
 package com.mxraven.admin.model;
 
 /**
- * Request body for {@code POST /v2/tenants/{slug}/listeners/{id}/script/revisions}.
+ * Request body for {@code POST /v1/tenants/{slug}/listeners/{id}/script/revisions}.
  *
  * @param source Lua 5.4 source defining {@code function handle(mail, mx)}
  */

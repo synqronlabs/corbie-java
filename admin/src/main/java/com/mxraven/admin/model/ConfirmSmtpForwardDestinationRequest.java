@@ -2,7 +2,7 @@ package com.mxraven.admin.model;
 
 /**
  * Request body for
- * {@code POST /v2/smtp-forward-destination-verifications/confirm}.
+ * {@code POST /v1/smtp-forward-destination-verifications/confirm}.
  *
  * @param token destination-verification token
  */

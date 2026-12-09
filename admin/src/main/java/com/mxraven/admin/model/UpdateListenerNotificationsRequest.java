@@ -2,7 +2,7 @@ package com.mxraven.admin.model;
 
 /**
  * Request body for
- * {@code PUT /v2/tenants/{slug}/listeners/{listener_id}/notifications}.
+ * {@code PUT /v1/tenants/{slug}/listeners/{listener_id}/notifications}.
  *
  * @param enabled whether the listener publishes client notification events
  */

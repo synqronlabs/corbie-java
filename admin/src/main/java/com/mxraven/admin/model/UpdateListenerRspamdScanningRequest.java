@@ -2,7 +2,7 @@ package com.mxraven.admin.model;
 
 /**
  * Request body for
- * {@code PUT /v2/tenants/{slug}/listeners/{listener_id}/rspamd-scanning}.
+ * {@code PUT /v1/tenants/{slug}/listeners/{listener_id}/rspamd-scanning}.
  *
  * @param enabled whether inbound Rspamd scanning is enabled
  */

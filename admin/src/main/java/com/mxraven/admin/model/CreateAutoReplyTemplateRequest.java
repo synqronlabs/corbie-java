@@ -5,7 +5,7 @@ import java.util.regex.Pattern;
 import java.util.List;
 
 /**
- * Request body for {@code POST /v2/tenants/{slug}/auto-reply-templates}.
+ * Request body for {@code POST /v1/tenants/{slug}/auto-reply-templates}.
  *
  * @param templateRef immutable template reference
  * @param displayName human-readable template name

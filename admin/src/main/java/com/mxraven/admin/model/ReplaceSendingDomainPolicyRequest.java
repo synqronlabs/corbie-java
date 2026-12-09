@@ -4,7 +4,7 @@ import java.util.List;
 
 /**
  * Request body for
- * {@code PUT /v2/tenants/{slug}/listeners/{listener_id}/sending-domain-policy}.
+ * {@code PUT /v1/tenants/{slug}/listeners/{listener_id}/sending-domain-policy}.
  * This atomically replaces the listener's complete set of domain grants.
  *
  * @param grants complete set of domain grants

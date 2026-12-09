@@ -58,16 +58,16 @@ class MembersClientTest {
         } else if (requestPath.equals("/v1/tenants/acme/members/u1") && requestMethod.equals("DELETE")) {
             exchange.sendResponseHeaders(204, -1);
             exchange.close();
-        } else if (requestPath.equals("/v1/tenants/acme/members/invites") && requestMethod.equals("GET")) {
+        } else if (requestPath.equals("/v1/tenants/acme/invites") && requestMethod.equals("GET")) {
             exchange.getResponseHeaders().add("X-Next-Page-Token", "next");
             respond(exchange, 200, "[" + inviteJSON() + "]");
-        } else if (requestPath.equals("/v1/tenants/acme/members/invites") && requestMethod.equals("POST")) {
+        } else if (requestPath.equals("/v1/tenants/acme/invites") && requestMethod.equals("POST")) {
             respond(exchange, 201, inviteJSON());
-        } else if (requestPath.equals("/v1/tenants/acme/members/invites/i1")
+        } else if (requestPath.equals("/v1/tenants/acme/invites/i1")
                 && requestMethod.equals("DELETE")) {
             exchange.sendResponseHeaders(204, -1);
             exchange.close();
-        } else if (requestPath.equals("/v1/tenants/acme/members/invites/i1/confirm")
+        } else if (requestPath.equals("/v1/tenants/acme/invites/i1/confirm")
                 && requestMethod.equals("POST")) {
             respond(exchange, 200, memberJSON());
         } else {
@@ -101,23 +101,23 @@ class MembersClientTest {
     @Test
     void managesInvites() throws Exception {
         Page<Invite> page = members.listInvites().firstPage();
-        assertEquals("/v1/tenants/acme/members/invites", path.get());
+        assertEquals("/v1/tenants/acme/invites", path.get());
         assertEquals("next", page.nextPageToken());
         assertEquals(InviteStatus.PENDING, page.items().get(0).status());
 
         Invite invite = members.createInvite(i -> i.email("new@example.com").role(MemberRole.OPERATOR));
         assertEquals("POST", method.get());
-        assertEquals("/v1/tenants/acme/members/invites", path.get());
+        assertEquals("/v1/tenants/acme/invites", path.get());
         assertEquals("{\"email\":\"new@example.com\",\"role\":\"operator\"}", body.get());
         assertEquals("new@example.com", invite.email());
 
         members.revokeInvite("i1");
         assertEquals("DELETE", method.get());
-        assertEquals("/v1/tenants/acme/members/invites/i1", path.get());
+        assertEquals("/v1/tenants/acme/invites/i1", path.get());
 
         Member confirmed = members.confirmInvite("i1");
         assertEquals("POST", method.get());
-        assertEquals("/v1/tenants/acme/members/invites/i1/confirm", path.get());
+        assertEquals("/v1/tenants/acme/invites/i1/confirm", path.get());
         assertEquals("u1", confirmed.userId());
     }
 

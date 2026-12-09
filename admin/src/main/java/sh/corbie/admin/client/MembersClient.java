@@ -141,7 +141,7 @@ public final class MembersClient {
     }
 
     private String invites() {
-        return base() + "/invites";
+        return "/tenants/" + encode(tenantSlug) + "/invites";
     }
 
     private static String encode(String segment) {

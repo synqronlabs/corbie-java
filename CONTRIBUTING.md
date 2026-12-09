@@ -1,4 +1,4 @@
-# Contributing to mxRaven Java SDK
+# Contributing to Corbie Java SDK
 
 Thanks for taking the time to contribute. This guide covers how to report
 issues, propose changes, and get a pull request merged.
@@ -17,7 +17,7 @@ Please be respectful and constructive in issues, reviews, and discussions.
 Open an issue with enough detail to reproduce it:
 
 - What you expected to happen and what happened instead.
-- The exact version (`com.mxraven:mail` / `com.mxraven:admin`) and your Java
+- The exact version (`sh.corbie:mail` / `sh.corbie:admin`) and your Java
   version.
 - A minimal code snippet or steps to reproduce.
 - The full exception or response output, including the `traceId` from any
@@ -60,8 +60,8 @@ easier to review than broad ones.
 To run an example:
 
 ```bash
-./gradlew :mail:runExample -Pexample=com.mxraven.mail.examples.SendEmailExample
-./gradlew :admin:runExample -Pexample=com.mxraven.admin.examples.ManageListenersExample
+./gradlew :mail:runExample -Pexample=sh.corbie.mail.examples.SendEmailExample
+./gradlew :admin:runExample -Pexample=sh.corbie.admin.examples.ManageListenersExample
 ```
 
 ## Coding guidelines

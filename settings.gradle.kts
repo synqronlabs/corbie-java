@@ -3,7 +3,7 @@ plugins {
     id("com.gradleup.nmcp.settings") version "1.6.2"
 }
 
-rootProject.name = "mxraven-java"
+rootProject.name = "corbie-java"
 
 include("mail")
 include("admin")
@@ -19,7 +19,7 @@ nmcpSettings {
             username = centralPortalUsername
             password = centralPortalPassword
             publishingType = "AUTOMATIC"
-            publicationName = "mxraven-java"
+            publicationName = "corbie-java"
         }
     }
 }

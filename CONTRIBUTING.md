@@ -1,4 +1,4 @@
-# Contributing to mxRaven Java SDK
+# Contributing to Corbie Java SDK
 
 Thanks for taking the time to contribute. This guide covers how to report
 issues, propose changes, and get a pull request merged.
@@ -17,7 +17,7 @@ Please be respectful and constructive in issues, reviews, and discussions.
 Open an issue with enough detail to reproduce it:
 
 - What you expected to happen and what happened instead.
-- The exact version (`com.mxraven:mail-jdk8` / `com.mxraven:admin-jdk8`) and
+- The exact version (`sh.corbie:mail-jdk8` / `sh.corbie:admin-jdk8`) and
   your Java version.
 - A minimal code snippet or steps to reproduce.
 - The full exception or response output, including the `traceId` from any
@@ -61,8 +61,8 @@ easier to review than broad ones.
 To run an example:
 
 ```bash
-./gradlew :mail:runExample -Pexample=com.mxraven.mail.examples.SendEmailExample
-./gradlew :admin:runExample -Pexample=com.mxraven.admin.examples.ManageListenersExample
+./gradlew :mail:runExample -Pexample=sh.corbie.mail.examples.SendEmailExample
+./gradlew :admin:runExample -Pexample=sh.corbie.admin.examples.ManageListenersExample
 ```
 
 ## Coding guidelines
@@ -118,7 +118,7 @@ Releases are published automatically by
 [`.github/workflows/release.yml`](.github/workflows/release.yml).
 
 1. Merge the change into the `jdk8` branch.
-2. Create a GitHub tag and release from that branch (for example `3.0.0-jdk8`).
+2. Create a GitHub tag and release from that branch (for example `4.0.0-jdk8`).
 3. The **Release** workflow checks out the tag, sets the version from the tag,
    runs `./gradlew test`, and runs `./gradlew publishAggregationToCentralPortal`.
 
@@ -127,9 +127,9 @@ Gradle; the JDK 8 compiler and Javadoc are provisioned automatically by the
 foojay resolver. Required repository secrets: `CENTRAL_PORTAL_USERNAME`,
 `CENTRAL_PORTAL_PASSWORD`, `SIGNING_KEY`, and `SIGNING_PASSWORD`.
 
-On this branch the artifacts are published as `com.mxraven:mail-jdk8` and
-`com.mxraven:admin-jdk8`. A release created from `main` continues to publish the
-Java 17 artifacts (`com.mxraven:mail` / `com.mxraven:admin`), so both lines can
+On this branch the artifacts are published as `sh.corbie:mail-jdk8` and
+`sh.corbie:admin-jdk8`. A release created from `main` continues to publish the
+Java 17 artifacts (`sh.corbie:mail` / `sh.corbie:admin`), so both lines can
 coexist.
 
 ## License

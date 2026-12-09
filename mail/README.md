@@ -1,13 +1,13 @@
-# mxRaven Mail SDK (Java)
+# Corbie Mail SDK (Java)
 
-The `mail` module is the Java client for the mxRaven email service. It sends mail
+The `mail` module is the Java client for the Corbie email service. It sends mail
 over SMTP, builds RFC 5322 / MIME messages (text, HTML, attachments), parses raw
 messages, verifies signed routing-script endpoint calls, consumes client
 notification events over NATS, and submits recipient feedback.
 
-- Group / artifact: `com.mxraven` / `mail-jdk8`
-- Current version: `3.0.0-jdk8`
-- JavaDoc: https://java.mxraven.com/mail/
+- Group / artifact: `sh.corbie` / `mail-jdk8`
+- Current version: `4.0.0-jdk8`
+- JavaDoc: https://synqronlabs.github.io/corbie-java/mail/
 - Requirements: **Java 8+** (Gradle compiles, tests, and documents on a JDK 8 toolchain).
 - Runtime dependencies: `com.fasterxml.jackson.core:jackson-databind` (endpoint,
   feedback, and notification JSON), `com.squareup.okhttp3:okhttp` (feedback and
@@ -51,7 +51,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.mxraven:mail-jdk8:3.0.0-jdk8")
+    implementation("sh.corbie:mail-jdk8:4.0.0-jdk8")
 }
 ```
 
@@ -59,9 +59,9 @@ dependencies {
 
 ```xml
 <dependency>
-    <groupId>com.mxraven</groupId>
+    <groupId>sh.corbie</groupId>
     <artifactId>mail-jdk8</artifactId>
-    <version>3.0.0-jdk8</version>
+    <version>4.0.0-jdk8</version>
 </dependency>
 ```
 
@@ -76,7 +76,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.synqronlabs.mxraven-java:mail:3.0.0-jdk8")
+    implementation("com.github.synqronlabs.corbie-java:mail:4.0.0-jdk8")
     // Latest main build:  ...:mail:main-SNAPSHOT
     // Or pin a commit:    ...:mail:<commit-sha>
 }
@@ -89,17 +89,17 @@ dependencies {
 Send a message:
 
 ```java
-import com.mxraven.mail.SmtpClient;
-import com.mxraven.mail.SmtpConfig;
-import com.mxraven.mail.SendResult;
-import com.mxraven.mail.mime.MimeType;
-import com.mxraven.mail.model.Mail;
-import com.mxraven.mail.model.MailBuilder;
+import sh.corbie.mail.SmtpClient;
+import sh.corbie.mail.SmtpConfig;
+import sh.corbie.mail.SendResult;
+import sh.corbie.mail.mime.MimeType;
+import sh.corbie.mail.model.Mail;
+import sh.corbie.mail.model.MailBuilder;
 
 public class MailExample {
     public static void main(String[] args) throws Exception {
         SmtpConfig config = SmtpConfig.builder()
-                .host("smtp.mxraven.email")
+                .host("smtp.corbie.mx")
                 .port(587)
                 .startTls()
                 .credentials("smtp-user", "smtp-secret")
@@ -108,7 +108,7 @@ public class MailExample {
         Mail mail = MailBuilder.create()
                 .from("Sender <sender@example.com>")
                 .to("recipient@example.com")
-                .subject("Hello from mxRaven")
+                .subject("Hello from Corbie")
                 .textBody("Plain text body")
                 .htmlBody("<p>HTML body</p>")
                 .attachFile("report.pdf", reportBytes, MimeType.APPLICATION_PDF)
@@ -129,8 +129,8 @@ authenticated connections, reuses them across sends, and is safe for concurrent
 use (a bare `SmtpClient` is not).
 
 ```java
-import com.mxraven.mail.SmtpPool;
-import com.mxraven.mail.SendResult;
+import sh.corbie.mail.SmtpPool;
+import sh.corbie.mail.SendResult;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -181,11 +181,11 @@ your next send:
 Receive, verify, and parse an inbound message from the notification stream:
 
 ```java
-import com.mxraven.mail.mime.Attachment;
-import com.mxraven.mail.mime.ParsedEmail;
-import com.mxraven.mail.notify.AcceptedMessage;
-import com.mxraven.mail.notify.HandlerResult;
-import com.mxraven.mail.notify.NotificationCallbacks;
+import sh.corbie.mail.mime.Attachment;
+import sh.corbie.mail.mime.ParsedEmail;
+import sh.corbie.mail.notify.AcceptedMessage;
+import sh.corbie.mail.notify.HandlerResult;
+import sh.corbie.mail.notify.NotificationCallbacks;
 import java.io.IOException;
 
 NotificationCallbacks callbacks = new NotificationCallbacks() {
@@ -241,10 +241,10 @@ Rules of thumb:
 
 | Builder | Default | Description |
 | --- | --- | --- |
-| `host(String)` | `smtp.mxraven.email` | Server hostname. |
+| `host(String)` | `smtp.corbie.mx` | Server hostname. |
 | `port(int)` | `587` | Server port. |
 | `startTls()` | default | STARTTLS (typically 587). |
-| `implicitTls()` | | Implicit TLS (typically 465; not published on `smtp.mxraven.email`). |
+| `implicitTls()` | | Implicit TLS (typically 465; not published on `smtp.corbie.mx`). |
 | `noTls()` | | No TLS (testing only). |
 | `security(SecurityMode)` | `STARTTLS` | Explicit security mode. |
 | `credentials(username, password)` | | Enables SMTP AUTH (`PLAIN` / `LOGIN`). |
@@ -258,11 +258,11 @@ Rules of thumb:
 
 ```java
 SmtpConfig startTls = SmtpConfig.builder()
-        .host("smtp.mxraven.email").port(587).startTls()
+        .host("smtp.corbie.mx").port(587).startTls()
         .credentials("user", "pass").build();
 
-// Implicit TLS for servers that publish it on 465; mxRaven production
-// publishes STARTTLS on smtp.mxraven.email:587 instead.
+// Implicit TLS for servers that publish it on 465; Corbie production
+// publishes STARTTLS on smtp.corbie.mx:587 instead.
 SmtpConfig implicit = SmtpConfig.builder()
         .host("smtp.example.com").port(465).implicitTls()
         .credentials("user", "pass").build();
@@ -274,16 +274,16 @@ SmtpConfig oauth = SmtpConfig.builder()
         .build();
 
 SmtpConfig proxied = SmtpConfig.builder()
-        .host("smtp.mxraven.email").port(587).startTls()
+        .host("smtp.corbie.mx").port(587).startTls()
         .credentials("user", "pass")
         .proxy(new Proxy(Proxy.Type.SOCKS, new InetSocketAddress("127.0.0.1", 1080)))
         .build();
 
 SmtpConfig none = SmtpConfig.builder()
-        .host("smtp.mxraven.email").port(25).noTls().build();
+        .host("smtp.corbie.mx").port(25).noTls().build();
 ```
 
-The host defaults to `SmtpConfig.DEFAULT_HOST` (`smtp.mxraven.email`); pass an explicit host to target
+The host defaults to `SmtpConfig.DEFAULT_HOST` (`smtp.corbie.mx`); pass an explicit host to target
 another environment.
 
 AUTH mechanisms are chosen from what the server advertises. With `oauthToken(...)`
@@ -321,8 +321,8 @@ body; the monitor closes the connection if it passes or if a write stalls, so a
 stuck transfer cannot run forever.
 
 ```java
-import com.mxraven.mail.Cancellation;
-import com.mxraven.mail.SendOptions;
+import sh.corbie.mail.Cancellation;
+import sh.corbie.mail.SendOptions;
 import java.time.Duration;
 
 SendResult result = client.send(mail, SendOptions.builder()
@@ -350,7 +350,7 @@ unblock it and the client is not reusable. A deadline that expires raises
 | --- | --- |
 | `success()` | Whether MAIL FROM was accepted, at least one recipient was accepted, and the body was accepted. |
 | `message()` | The final server reply text. |
-| `messageRef()` | The mxRaven `message_ref` id from the final reply, or `null` when absent. |
+| `messageRef()` | The Corbie `message_ref` id from the final reply, or `null` when absent. |
 | `recipients()` | One `RecipientResult` per recipient. |
 
 `RecipientResult` exposes `recipient()`, `accepted()`, and `status()`. A failed
@@ -403,7 +403,7 @@ the serialized message length, `BODY` follows the content transfer encoding, and
 explicitly only on an envelope you build by hand (as below) or to override.
 
 ```java
-import com.mxraven.mail.model.*;
+import sh.corbie.mail.model.*;
 
 Envelope envelope = Envelope.builder()
         .from(Path.of("sender@example.com"))
@@ -472,7 +472,7 @@ Attachments wrap the message in a `multipart/mixed`. Content types use the
 `MimeType` enum (or a raw string for a type not in the enum).
 
 ```java
-import com.mxraven.mail.mime.MimeType;
+import sh.corbie.mail.mime.MimeType;
 
 Mail mail = MailBuilder.create()
         .from("sender@example.com")
@@ -515,8 +515,8 @@ RFC 2231 parameter values are all handled.
 A convenience view of a raw message.
 
 ```java
-import com.mxraven.mail.mime.Attachment;
-import com.mxraven.mail.mime.ParsedEmail;
+import sh.corbie.mail.mime.Attachment;
+import sh.corbie.mail.mime.ParsedEmail;
 
 ParsedEmail parsed = ParsedEmail.parse(rawBytes);
 System.out.println(parsed.subject());
@@ -550,8 +550,8 @@ an explicit file, or into a directory using the attachment's filename.
 For full control, walk the MIME tree.
 
 ```java
-import com.mxraven.mail.mime.MimeParser;
-import com.mxraven.mail.mime.MimePart;
+import sh.corbie.mail.mime.MimeParser;
+import sh.corbie.mail.mime.MimePart;
 
 MimePart root = MimeParser.parse(rawBytes);
 for (MimePart part : root.parts()) {
@@ -571,17 +571,17 @@ available too.
 
 ## Signed endpoint calls
 
-Routing scripts call tenant-registered endpoints with `mx.http`, and mxRaven
+Routing scripts call tenant-registered endpoints with `mx.http`, and Corbie
 signs every call with the endpoint's HMAC-SHA256 key. The signature scheme is
-the one mxRaven used for webhook deliveries, so this package is still published
+the one Corbie used for webhook deliveries, so this package is still published
 as `mail/webhook`. The script decides the request body, so this package verifies
 the signature and stops there: decode the schema your endpoint defines.
 
 ### Verifying a call
 
 ```java
-import com.mxraven.mail.webhook.InvalidSignatureException;
-import com.mxraven.mail.webhook.WebhookVerifier;
+import sh.corbie.mail.webhook.InvalidSignatureException;
+import sh.corbie.mail.webhook.WebhookVerifier;
 
 WebhookVerifier verifier = WebhookVerifier.builder()
         .secret(signingSecret)     // shown once when the endpoint is created or rotated
@@ -615,7 +615,7 @@ respectively.
 
 The canonical string is six newline-separated fields: timestamp, request ID,
 method, lowercase host, escaped path plus raw query, and the lowercase hex
-SHA-256 of the raw body. `X-MxRaven-Listener` and `X-MxRaven-Revision` identify
+SHA-256 of the raw body. `X-Corbie-Listener` and `X-Corbie-Revision` identify
 the script call but are **not** signed; treat them as context, not as an
 authorization decision.
 
@@ -624,7 +624,7 @@ authorization decision.
 An endpoint can instead store a write-only credential for a third-party API that
 authenticates with its own key. While a credential is set, `mx.http` calls carry
 that header and the script's headers, but no signature and no
-`X-MxRaven-*` signing headers. This package cannot verify those calls; validate
+`X-Corbie-*` signing headers. This package cannot verify those calls; validate
 the credential with your own authentication middleware. Configure and remove it
 with the `admin` module's `WebhookEndpoint.setCredential(...)` and
 `deleteCredential()`.
@@ -643,17 +643,17 @@ submission and manages the WebSocket transport, acknowledgement, and
 redelivery.
 
 ```java
-import com.mxraven.mail.notify.AcceptedMessage;
-import com.mxraven.mail.notify.AttemptEvent;
-import com.mxraven.mail.notify.HandlerResult;
-import com.mxraven.mail.notify.NotificationCallbacks;
-import com.mxraven.mail.notify.NotificationClient;
-import com.mxraven.mail.notify.NotificationClientOptions;
+import sh.corbie.mail.notify.AcceptedMessage;
+import sh.corbie.mail.notify.AttemptEvent;
+import sh.corbie.mail.notify.HandlerResult;
+import sh.corbie.mail.notify.NotificationCallbacks;
+import sh.corbie.mail.notify.NotificationClient;
+import sh.corbie.mail.notify.NotificationClientOptions;
 
 NotificationClient client = NotificationClient.connect(
         NotificationClientOptions.builder()
-                .username("mxr_tx_ab12cd34ef56")
-                .secret(System.getenv("MXRAVEN_SECRET"))
+                .username("crb_tx_ab12cd34ef56")
+                .secret(System.getenv("CORBIE_SECRET"))
                 .listener(listenerId)
                 .build());
 
@@ -682,7 +682,7 @@ client.consume(new NotificationCallbacks() {
 
 | Member | Description |
 | --- | --- |
-| `.url(String)` | Overrides the notification tier URL. Defaults to `wss://notifications.mxraven.com`; a missing port defaults to 443 for `wss://` and 80 for `ws://`. |
+| `.url(String)` | Overrides the notification tier URL. Defaults to `wss://nats.corbie.sh`; a missing port defaults to 443 for `wss://` and 80 for `ws://`. |
 | `.username(String)` / `.secret(String)` | The listener API key prefix and secret, the same values used for SMTP submission. |
 | `.listener(String)` | Required listener ID; derives the durable consumer name and inbox prefix. |
 | `.consumer(String)` | Overrides the durable consumer name. Defaults to `notify-<listener>`. |
@@ -727,8 +727,8 @@ For manual acknowledgement, iterate with `client.events()`. Each delivery
 exposes `ack()`, `nak(Duration)`, and `term()`:
 
 ```java
-import com.mxraven.mail.notify.NotificationDelivery;
-import com.mxraven.mail.notify.NotificationIterator;
+import sh.corbie.mail.notify.NotificationDelivery;
+import sh.corbie.mail.notify.NotificationIterator;
 
 try (NotificationIterator iterator = client.events()) {
     for (NotificationDelivery delivery : iterator) {
@@ -751,18 +751,18 @@ so events are distributed between them rather than duplicated to each.
 
 ## Feedback
 
-Teach the mxRaven spam filter by submitting misclassified messages. The service
-matches a message by SHA-256, so submit the exact raw RFC 822 bytes mxRaven
-processed. The client targets the mxRaven service base URL by default
-(`https://api.mxraven.com`), where the feedback routes are served under
+Teach the Corbie spam filter by submitting misclassified messages. The service
+matches a message by SHA-256, so submit the exact raw RFC 822 bytes Corbie
+processed. The client targets the Corbie service base URL by default
+(`https://api.corbie.sh`), where the feedback routes are served under
 `/v1/feedback`; use `.baseUrl(...)` to target another environment.
 
 ```java
-import com.mxraven.mail.feedback.FeedbackClient;
-import com.mxraven.mail.feedback.LearningResult;
+import sh.corbie.mail.feedback.FeedbackClient;
+import sh.corbie.mail.feedback.LearningResult;
 
 FeedbackClient feedback = FeedbackClient.builder()
-        .credentials("mxr_tx_ab12cd34ef56", apiKeySecret)   // submission API key
+        .credentials("crb_tx_ab12cd34ef56", apiKeySecret)   // submission API key
         .build();
 
 LearningResult result = feedback.learnSpam(rawMessage);
@@ -775,7 +775,7 @@ feedback.unsubscribe(token);   // unauthenticated RFC 8058 one-click
 
 | Member | Description |
 | --- | --- |
-| `.baseUrl(String)` | Overrides the feedback service base URL. Defaults to `https://api.mxraven.com`; feedback is served under `/v1/feedback`. |
+| `.baseUrl(String)` | Overrides the feedback service base URL. Defaults to `https://api.corbie.sh`; feedback is served under `/v1/feedback`. |
 | `.credentials(username, secret)` | Submission API key used by the learning methods. |
 | `.httpClient(OkHttpClient)` | Custom client. |
 | `.requestTimeout(Duration)` | Per-request timeout. Default 30s. |
@@ -800,14 +800,14 @@ A `404` means no stored evidence matched the submitted bytes.
 
 | Exception | When |
 | --- | --- |
-| `com.mxraven.mail.exception.MxRavenException` | Base exception for mail SDK errors (runtime). |
-| `com.mxraven.mail.SmtpException` | SMTP failures: auth rejected, STARTTLS unavailable, etc. |
-| `com.mxraven.mail.webhook.WebhookException` | Signed endpoint-call verification failed. |
-| `com.mxraven.mail.webhook.InvalidSignatureException` | The HMAC did not match; respond `401`. |
-| `com.mxraven.mail.webhook.PayloadTooLargeException` | The body exceeded the verifier limit; respond `413`. |
-| `com.mxraven.mail.notify.NotificationException` | Notification connection or consume failures. |
-| `com.mxraven.mail.notify.NotificationDecodeException` | A notification body did not match the model; the event is terminated rather than retried. |
-| `com.mxraven.mail.feedback.FeedbackException` | Feedback service errors; `statusCode()`, `detail()`, `retryable()`. |
+| `sh.corbie.mail.exception.CorbieException` | Base exception for mail SDK errors (runtime). |
+| `sh.corbie.mail.SmtpException` | SMTP failures: auth rejected, STARTTLS unavailable, etc. |
+| `sh.corbie.mail.webhook.WebhookException` | Signed endpoint-call verification failed. |
+| `sh.corbie.mail.webhook.InvalidSignatureException` | The HMAC did not match; respond `401`. |
+| `sh.corbie.mail.webhook.PayloadTooLargeException` | The body exceeded the verifier limit; respond `413`. |
+| `sh.corbie.mail.notify.NotificationException` | Notification connection or consume failures. |
+| `sh.corbie.mail.notify.NotificationDecodeException` | A notification body did not match the model; the event is terminated rather than retried. |
+| `sh.corbie.mail.feedback.FeedbackException` | Feedback service errors; `statusCode()`, `detail()`, `retryable()`. |
 
 Transport failures (SMTP I/O, raw message download, feedback HTTP) surface as
 `IOException`.
@@ -816,23 +816,23 @@ Transport failures (SMTP I/O, raw message download, feedback HTTP) surface as
 
 ## Packages and models
 
-- `com.mxraven.mail` — `SmtpClient`, `SmtpPool`, `SmtpConfig`, `SendOptions`,
+- `sh.corbie.mail` — `SmtpClient`, `SmtpPool`, `SmtpConfig`, `SendOptions`,
   `Cancellation`, `SendResult`, `RecipientResult`, `SmtpResponse`, `EnhancedStatus`,
   `SmtpException`, `DsnXText`.
-- `com.mxraven.mail.model` — `Mail`, `MailBuilder`, `Envelope`, `Path`,
+- `sh.corbie.mail.model` — `Mail`, `MailBuilder`, `Envelope`, `Path`,
   `Recipient`, `MailboxAddress`, `Headers`, `Header`, `Content`, `BodyType`,
   `DeliveryBy`, `DeliveryByMode`, `DSNEnvelopeParams`, `DSNRecipientParams`,
   `Extension`, `TraceField`.
 
-`com.mxraven.mail.model.Path` shares its simple name with `java.nio.file.Path`;
+`sh.corbie.mail.model.Path` shares its simple name with `java.nio.file.Path`;
 qualify one of them when both are in scope.
-- `com.mxraven.mail.mime` — `MimeParser`, `MimePart`, `ParsedEmail`, `Attachment`,
+- `sh.corbie.mail.mime` — `MimeParser`, `MimePart`, `ParsedEmail`, `Attachment`,
   `MimeWriter`, `MimeType`, `ContentTransferEncoding`.
-- `com.mxraven.mail.webhook` — `WebhookVerifier` and the verification
+- `sh.corbie.mail.webhook` — `WebhookVerifier` and the verification
   exceptions for signed `mx.http` endpoint calls.
-- `com.mxraven.mail.feedback` — `FeedbackClient`, `Disposition`, `LearningResult`,
+- `sh.corbie.mail.feedback` — `FeedbackClient`, `Disposition`, `LearningResult`,
   `FeedbackException`.
-- `com.mxraven.mail.notify` — `NotificationClient`, `NotificationClientOptions`,
+- `sh.corbie.mail.notify` — `NotificationClient`, `NotificationClientOptions`,
   `NotificationHandler`, `NotificationCallbacks`, `NotificationEvent`
   (`AcceptedNotification` / `AttemptNotification` / `FaultNotification`),
   `AcceptedMessage`, `FaultEvent`,
@@ -870,7 +870,7 @@ them with `./gradlew :mail:compileExamplesJava` and run one with
 | `NotificationsExample` | Consuming client notification events over NATS. |
 | `FeedbackExample` / `FeedbackAsyncExample` | Feedback learning, sync and async. |
 
-The `Driver` class under `mail/src/test/java/com/mxraven/mail` is a larger
+The `Driver` class under `mail/src/test/java/com/corbie/mail` is a larger
 scratchpad that runs all of these sections against a live server.
 
 ## Building and testing

@@ -1,14 +1,14 @@
-# mxRaven Java SDK
+# Corbie Java SDK
 
-[![Maven Central](https://img.shields.io/maven-central/v/com.mxraven/mail-jdk8?label=Maven%20Central&style=for-the-badge)](https://central.sonatype.com/artifact/com.mxraven/mail-jdk8)
-[![JitPack](https://img.shields.io/jitpack/v/github/synqronlabs/mxraven-java?color=blue&logo=jitpack&style=for-the-badge)](https://jitpack.io/#synqronlabs/mxraven-java)
-[![JavaDoc](https://img.shields.io/badge/docs-java.mxraven.com-blue?style=for-the-badge&logo=readthedocs)](https://java.mxraven.com/)
+[![Maven Central](https://img.shields.io/maven-central/v/sh.corbie/mail-jdk8?label=Maven%20Central&style=for-the-badge)](https://central.sonatype.com/artifact/sh.corbie/mail-jdk8)
+[![JitPack](https://img.shields.io/jitpack/v/github/synqronlabs/corbie-java?color=blue&logo=jitpack&style=for-the-badge)](https://jitpack.io/#synqronlabs/corbie-java)
+[![JavaDoc](https://img.shields.io/badge/docs-synqronlabs.github.io/corbie-java-blue?style=for-the-badge&logo=readthedocs)](https://synqronlabs.github.io/corbie-java/)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue?style=for-the-badge)](./LICENSE)
 ![Java](https://img.shields.io/badge/Java-8%2B-orange?style=for-the-badge)
 ![Maintenance](https://img.shields.io/maintenance/yes/2026?logo=github&style=for-the-badge)
-[![Repo size](https://img.shields.io/github/repo-size/synqronlabs/mxraven-java?style=for-the-badge)](https://github.com/synqronlabs/mxraven-java)
+[![Repo size](https://img.shields.io/github/repo-size/synqronlabs/corbie-java?style=for-the-badge)](https://github.com/synqronlabs/corbie-java)
 
-The official Java client for the [mxRaven](https://mxraven.email) email platform.
+The official Java client for the [Corbie](https://corbie.sh) email platform.
 It has two modules:
 
 - **`mail`**: send mail over SMTP, build and parse MIME messages, receive signed
@@ -21,9 +21,9 @@ It has two modules:
 
 | | |
 | --- | --- |
-| **JavaDoc (all modules)** | https://java.mxraven.com/ |
-| `mail` JavaDoc | https://java.mxraven.com/mail/ |
-| `admin` JavaDoc | https://java.mxraven.com/admin/ |
+| **JavaDoc (all modules)** | https://synqronlabs.github.io/corbie-java/ |
+| `mail` JavaDoc | https://synqronlabs.github.io/corbie-java/mail/ |
+| `admin` JavaDoc | https://synqronlabs.github.io/corbie-java/admin/ |
 | `mail` guide | [`mail/README.md`](mail/README.md) |
 | `admin` guide | [`admin/README.md`](admin/README.md) |
 
@@ -37,8 +37,8 @@ SMTP and MIME use just the JDK.
 
 | Module | Artifact | Guide | Use it when |
 | --- | --- | --- | --- |
-| `mail` | `com.mxraven:mail-jdk8` | [`mail/README.md`](mail/README.md) | You need to **send** mail, **build/parse** MIME, consume notifications, or submit feedback. |
-| `admin` | `com.mxraven:admin-jdk8` | [`admin/README.md`](admin/README.md) | You need to **manage** your mxRaven workspace through the control-plane API. |
+| `mail` | `sh.corbie:mail-jdk8` | [`mail/README.md`](mail/README.md) | You need to **send** mail, **build/parse** MIME, consume notifications, or submit feedback. |
+| `admin` | `sh.corbie:admin-jdk8` | [`admin/README.md`](admin/README.md) | You need to **manage** your Corbie workspace through the control-plane API. |
 
 ## Installation
 
@@ -56,8 +56,8 @@ repositories {
 }
 
 dependencies {
-    implementation("com.mxraven:mail-jdk8:3.0.0-jdk8")    // send & receive mail
-    implementation("com.mxraven:admin-jdk8:3.0.0-jdk8")   // control-plane API
+    implementation("sh.corbie:mail-jdk8:4.0.0-jdk8")    // send & receive mail
+    implementation("sh.corbie:admin-jdk8:4.0.0-jdk8")   // control-plane API
 }
 ```
 
@@ -66,14 +66,14 @@ dependencies {
 ```xml
 <dependencies>
     <dependency>
-        <groupId>com.mxraven</groupId>
+        <groupId>sh.corbie</groupId>
         <artifactId>mail-jdk8</artifactId>
-        <version>3.0.0-jdk8</version>
+        <version>4.0.0-jdk8</version>
     </dependency>
     <dependency>
-        <groupId>com.mxraven</groupId>
+        <groupId>sh.corbie</groupId>
         <artifactId>admin-jdk8</artifactId>
-        <version>3.0.0-jdk8</version>
+        <version>4.0.0-jdk8</version>
     </dependency>
 </dependencies>
 ```
@@ -82,7 +82,7 @@ dependencies {
 
 Use **GitHub Releases + Maven Central** for stable versions. If you need an
 unreleased build (for example the latest `jdk8` or a specific commit), pull it
-from [JitPack](https://jitpack.io/#synqronlabs/mxraven-java):
+from [JitPack](https://jitpack.io/#synqronlabs/corbie-java):
 
 ```kotlin
 repositories {
@@ -92,11 +92,11 @@ repositories {
 
 dependencies {
     // Latest commit on jdk8:
-    implementation("com.github.synqronlabs.mxraven-java:mail:jdk8-SNAPSHOT")
-    implementation("com.github.synqronlabs.mxraven-java:admin:jdk8-SNAPSHOT")
+    implementation("com.github.synqronlabs.corbie-java:mail:jdk8-SNAPSHOT")
+    implementation("com.github.synqronlabs.corbie-java:admin:jdk8-SNAPSHOT")
     // or pin an exact commit:
-    // implementation("com.github.synqronlabs.mxraven-java:mail:<commit-sha>")
-    // implementation("com.github.synqronlabs.mxraven-java:admin:<commit-sha>")
+    // implementation("com.github.synqronlabs.corbie-java:mail:<commit-sha>")
+    // implementation("com.github.synqronlabs.corbie-java:admin:<commit-sha>")
 }
 ```
 
@@ -106,16 +106,16 @@ minute while it compiles.
 ## Quick start: send an email
 
 ```java
-import com.mxraven.mail.SendResult;
-import com.mxraven.mail.SmtpClient;
-import com.mxraven.mail.SmtpConfig;
-import com.mxraven.mail.model.Mail;
-import com.mxraven.mail.model.MailBuilder;
+import sh.corbie.mail.SendResult;
+import sh.corbie.mail.SmtpClient;
+import sh.corbie.mail.SmtpConfig;
+import sh.corbie.mail.model.Mail;
+import sh.corbie.mail.model.MailBuilder;
 
 public class SendEmail {
     public static void main(String[] args) throws Exception {
         SmtpConfig config = SmtpConfig.builder()
-                .host("smtp.mxraven.email")
+                .host("smtp.corbie.mx")
                 .port(587)
                 .startTls()
                 .credentials("smtp-user", "smtp-secret")
@@ -124,7 +124,7 @@ public class SendEmail {
         Mail mail = MailBuilder.create()
                 .from("Sender <sender@example.com>")
                 .to("recipient@example.com")
-                .subject("Hello from mxRaven")
+                .subject("Hello from Corbie")
                 .textBody("Plain text body")
                 .htmlBody("<p>HTML body</p>")
                 .build();
@@ -156,7 +156,7 @@ Attachments and inline images (`cid:` references). Read from memory or straight
 from a `File`/`Path` (the type is inferred from the extension):
 
 ```java
-import com.mxraven.mail.mime.MimeType;
+import sh.corbie.mail.mime.MimeType;
 import java.io.File;
 
 Mail mail = MailBuilder.create()
@@ -187,12 +187,12 @@ access. Delivery attempts and sampled routing-script faults arrive on the same
 consumer:
 
 ```java
-import com.mxraven.mail.mime.ParsedEmail;
-import com.mxraven.mail.notify.AcceptedMessage;
-import com.mxraven.mail.notify.HandlerResult;
-import com.mxraven.mail.notify.NotificationCallbacks;
-import com.mxraven.mail.notify.NotificationClient;
-import com.mxraven.mail.notify.NotificationClientOptions;
+import sh.corbie.mail.mime.ParsedEmail;
+import sh.corbie.mail.notify.AcceptedMessage;
+import sh.corbie.mail.notify.HandlerResult;
+import sh.corbie.mail.notify.NotificationCallbacks;
+import sh.corbie.mail.notify.NotificationClient;
+import sh.corbie.mail.notify.NotificationClientOptions;
 
 try (NotificationClient client = NotificationClient.connect(
         NotificationClientOptions.builder()
@@ -219,19 +219,19 @@ A routing script that calls your own service with `mx.http` signs the request;
 verify it with `mail/webhook` and then decode the payload your endpoint defines.
 For a third-party API that authenticates with its own key, store a write-only
 endpoint credential with the `admin` module instead; those calls carry the
-credential header and no mxRaven signature. See
+credential header and no Corbie signature. See
 [`mail/README.md` → Signed endpoint calls](mail/README.md#signed-endpoint-calls).
 
 ## Quick start: manage your workspace
 
 ```java
-import com.mxraven.admin.AdminClient;
-import com.mxraven.admin.Workspace;
-import com.mxraven.admin.model.Domain;
-import com.mxraven.admin.model.Listener;
-import com.mxraven.admin.model.ListenerType;
-import com.mxraven.admin.model.StreamType;
-import com.mxraven.admin.model.Tenant;
+import sh.corbie.admin.AdminClient;
+import sh.corbie.admin.Workspace;
+import sh.corbie.admin.model.Domain;
+import sh.corbie.admin.model.Listener;
+import sh.corbie.admin.model.ListenerType;
+import sh.corbie.admin.model.StreamType;
+import sh.corbie.admin.model.Tenant;
 
 public class ManageWorkspace {
     public static void main(String[] args) throws Exception {
@@ -304,8 +304,8 @@ jars or the normal build, so they never affect the published artifacts.
 ./gradlew :mail:compileExamplesJava      # compile the mail examples
 ./gradlew :admin:compileExamplesJava     # compile the admin examples
 
-./gradlew :mail:runExample -Pexample=com.mxraven.mail.examples.SendEmailExample
-./gradlew :admin:runExample -Pexample=com.mxraven.admin.examples.ManageListenersExample
+./gradlew :mail:runExample -Pexample=sh.corbie.mail.examples.SendEmailExample
+./gradlew :admin:runExample -Pexample=sh.corbie.admin.examples.ManageListenersExample
 ```
 
 The `mail` examples cover sending (text/HTML, attachments, raw messages),

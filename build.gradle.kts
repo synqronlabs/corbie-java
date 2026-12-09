@@ -11,8 +11,8 @@ import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.plugins.signing.SigningExtension
 
 allprojects {
-    group = "com.mxraven"
-    version = providers.gradleProperty("releaseVersion").getOrElse("3.0.0-jdk8")
+    group = "sh.corbie"
+    version = providers.gradleProperty("releaseVersion").getOrElse("4.0.0-jdk8")
 
     repositories {
         mavenCentral()
@@ -30,7 +30,7 @@ subprojects {
         }
     }
 
-    // Publish under <module>-jdk8 (for example com.mxraven:mail-jdk8) and name
+    // Publish under <module>-jdk8 (for example sh.corbie:mail-jdk8) and name
     // the jars accordingly.
     extensions.configure<BasePluginExtension> {
         archivesName.set("${project.name}-jdk8")
@@ -123,9 +123,9 @@ subprojects {
                 artifact(project.tasks.named("sourcesJar"))
                 artifact(project.tasks.named("javadocJar"))
                 pom {
-                    name.set("mxRaven ${project.name} SDK (Java 8)")
-                    description.set("mxRaven ${project.name} Java SDK for Java 8+")
-                    url.set("https://github.com/synqronlabs/mxraven-java")
+                    name.set("Corbie ${project.name} SDK (Java 8)")
+                    description.set("Corbie ${project.name} Java SDK for Java 8+")
+                    url.set("https://github.com/synqronlabs/corbie-java")
                     licenses {
                         license {
                             name.set("The Apache License, Version 2.0")
@@ -141,9 +141,9 @@ subprojects {
                         }
                     }
                     scm {
-                        connection.set("scm:git:https://github.com/synqronlabs/mxraven-java.git")
-                        developerConnection.set("scm:git:ssh://git@github.com/synqronlabs/mxraven-java.git")
-                        url.set("https://github.com/synqronlabs/mxraven-java")
+                        connection.set("scm:git:https://github.com/synqronlabs/corbie-java.git")
+                        developerConnection.set("scm:git:ssh://git@github.com/synqronlabs/corbie-java.git")
+                        url.set("https://github.com/synqronlabs/corbie-java")
                     }
                 }
             }

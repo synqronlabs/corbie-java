@@ -48,13 +48,13 @@ Desktop.ini
 
 client.md
 admin.md
-/mxraven/
+/corbie/
 /raven/
-/mxraven-go/
-/mxraven-android/
-/mxraven-py/
-/mxraven-js/
+/corbie-go/
+/corbie-android/
+/corbie-py/
+/corbie-js/
 
 # Driver test files
-mail/src/test/java/com/mxraven/mail/Driver.java
-admin/src/test/java/com/mxraven/admin/Driver.java
+mail/src/test/java/com/corbie/mail/Driver.java
+admin/src/test/java/com/corbie/admin/Driver.java

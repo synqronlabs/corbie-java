@@ -1,6 +1,6 @@
-# mxRaven Admin SDK (Java)
+# Corbie Admin SDK (Java)
 
-The `admin` module is the Java client for the mxRaven **control-plane REST API**. It
+The `admin` module is the Java client for the Corbie **control-plane REST API**. It
 manages a workspace end to end: members and invites, API tokens, domains,
 listeners, per-listener routing scripts, connected applications, listener
 credentials, suppressions, recipient sets, auto-reply templates, forwarding
@@ -10,9 +10,9 @@ deliverability, quotas, rate limits, governance, and mail analytics.
 It mirrors the same `/v1` surface the customer dashboard uses, with typed
 request/response models and a small dependency footprint (Jackson only).
 
-- Group / artifact: `com.mxraven` / `admin-jdk8`
-- Current version: `3.0.0-jdk8`
-- JavaDoc: https://java.mxraven.com/admin/
+- Group / artifact: `sh.corbie` / `admin-jdk8`
+- Current version: `4.0.0-jdk8`
+- JavaDoc: https://synqronlabs.github.io/corbie-java/admin/
 - Requirements: **Java 8+** (Gradle compiles, tests, and documents on a JDK 8 toolchain).
 - Runtime dependencies: `com.fasterxml.jackson.core:jackson-databind` and `com.squareup.okhttp3:okhttp`
 
@@ -35,7 +35,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.mxraven:admin-jdk8:3.0.0-jdk8")
+    implementation("sh.corbie:admin-jdk8:4.0.0-jdk8")
 }
 ```
 
@@ -43,9 +43,9 @@ dependencies {
 
 ```xml
 <dependency>
-    <groupId>com.mxraven</groupId>
+    <groupId>sh.corbie</groupId>
     <artifactId>admin-jdk8</artifactId>
-    <version>3.0.0-jdk8</version>
+    <version>4.0.0-jdk8</version>
 </dependency>
 ```
 
@@ -60,7 +60,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.synqronlabs.mxraven-java:admin:3.0.0-jdk8")
+    implementation("com.github.synqronlabs.corbie-java:admin:4.0.0-jdk8")
     // Latest main build:  ...:admin:main-SNAPSHOT
     // Or pin a commit:    ...:admin:<commit-sha>
 }
@@ -71,10 +71,10 @@ dependencies {
 ## Quick start
 
 ```java
-import com.mxraven.admin.AdminClient;
-import com.mxraven.admin.Workspace;
-import com.mxraven.admin.model.Domain;
-import com.mxraven.admin.model.Tenant;
+import sh.corbie.admin.AdminClient;
+import sh.corbie.admin.Workspace;
+import sh.corbie.admin.model.Domain;
+import sh.corbie.admin.model.Tenant;
 
 public class AdminExample {
     public static void main(String[] args) throws Exception {
@@ -172,7 +172,7 @@ automatically. If retries are exhausted a `RateLimitException` surfaces with
 `retryAfter()` set.
 
 ```java
-import com.mxraven.admin.RateLimitConfig;
+import sh.corbie.admin.RateLimitConfig;
 import java.time.Duration;
 
 RateLimitConfig rateLimits = RateLimitConfig.builder()
@@ -388,9 +388,9 @@ Non-success responses are decoded from the RFC 9457 `application/problem+json`
 body and thrown as `ApiException`.
 
 ```java
-import com.mxraven.admin.exception.ConflictException;
-import com.mxraven.admin.exception.NotFoundException;
-import com.mxraven.admin.exception.ValidationException;
+import sh.corbie.admin.exception.ConflictException;
+import sh.corbie.admin.exception.NotFoundException;
+import sh.corbie.admin.exception.ValidationException;
 
 try {
     ws.domains().create("example.com");
@@ -417,14 +417,14 @@ try {
 
 Every exception carries `status()`, `code()` (stable, branch on this), `title()`,
 `detail()`, `traceId()`, `errors()`, and `problem()`. The base class
-`MxRavenException` (runtime) is extended by every admin exception.
+`CorbieException` (runtime) is extended by every admin exception.
 
 ### Serialization
 
 - Wire fields are `snake_case`; model records are `lowerCamelCase` and map
   automatically.
 - Contract enums (statuses, kinds, scopes, analytics metrics/dimensions, ...) are
-  typed enums in `com.mxraven.admin.model`. Each exposes `wire()` and
+  typed enums in `sh.corbie.admin.model`. Each exposes `wire()` and
   `fromWire(String)` for the raw value.
 - Unset optional request fields are omitted from the JSON body. Do not send
   `null` for an optional non-nullable field.
@@ -894,18 +894,18 @@ Delivery history was removed; accepted messages, delivery attempts, and sampled
 script faults arrive on the client notification stream in the `mail` module.
 
 `setCredential(...)` stores a write-only credential and header name for a
-third-party API that authenticates with a key instead of verifying mxRaven's
+third-party API that authenticates with a key instead of verifying Corbie's
 signature. While a credential is set, `mx.http` calls carry that header and no
-`X-MxRaven-*` signature headers. `credentialHeader()` reports the configured
+`X-Corbie-*` signature headers. `credentialHeader()` reports the configured
 header, never the value. `deleteCredential()` makes calls signed again.
 
 ```java
 IssuedWebhookEndpoint endpoint = ws.webhookEndpoints().create(w -> w
         .displayName("Risk checks")
-        .targetUrl("https://example.com/mxraven/risk-check"));
+        .targetUrl("https://example.com/corbie/risk-check"));
 System.out.println(endpoint.signingSecret());   // store now; verify calls with mail/webhook
 
-// For a third-party API that uses its own key instead of mxRaven signatures:
+// For a third-party API that uses its own key instead of Corbie signatures:
 endpoint.setCredential(SetWebhookEndpointCredentialRequest.of("X-API-Key", "sk-123"));
 ```
 
@@ -1087,7 +1087,7 @@ JsonNode body = response.body();
 
 ## Models
 
-Typed request and response models live in `com.mxraven.admin.model`. Notable
+Typed request and response models live in `sh.corbie.admin.model`. Notable
 records include:
 
 - Tenancy: `Tenant`, `TenantStatus`, `TenantHeld`, `TenantQuota`,

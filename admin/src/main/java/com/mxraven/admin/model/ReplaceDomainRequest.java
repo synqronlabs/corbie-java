@@ -7,7 +7,7 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
- * Request body for <code>PUT /v2/tenants/{slug}/domains/{domain_id}</code>. This is a
+ * Request body for <code>PUT /v1/tenants/{slug}/domains/{domain_id}</code>. This is a
  * full replacement of the writable domain configuration; pass {@code null} for
  * {@code dmarcReportAddress} to clear it.
  */

@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import java.util.Objects;
 
 /**
- * Request body for <code>PUT /v2/tenants/{slug}/storage-integrations/{integration_id}</code>.
+ * Request body for <code>PUT /v1/tenants/{slug}/storage-integrations/{integration_id}</code>.
  * This is a full replacement of the integration configuration and credentials.
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)

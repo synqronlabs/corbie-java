@@ -7,7 +7,6 @@ import java.util.Objects;
 /**
  * Effective tenant quota values after merging the guardrail profile with any
  * tenant overrides, plus the profile they were derived from.
- *
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
 public final class EffectiveTenantQuotas {
@@ -19,15 +18,14 @@ public final class EffectiveTenantQuotas {
     private final Integer maxMtaListeners;
     private final Integer maxDomains;
     private final Integer maxInboundRoutes;
-    private final Integer maxApiKeys;
-    private final Integer maxApiKeysPerListener;
+    private final Integer maxListenerCredentials;
+    private final Integer maxListenerCredentialsPerListener;
     private final Integer maxScriptSourceBytes;
     private final Integer maxScriptRevisionsPerListener;
     private final Integer maxSmtpRelays;
     private final Integer maxStorageIntegrations;
     private final Integer maxHttpEndpoints;
     private final Integer maxAutoReplyTemplates;
-    private final Integer maxIdentityProviders;
     private final Integer maxManualTenantSuppressions;
     private final Integer maxRecipientSets;
     private final Integer maxRecipientSetMembers;
@@ -54,17 +52,6 @@ public final class EffectiveTenantQuotas {
     private final Long reputationUnsubscribeThreshold;
     private final Long reputationRecoveryQuietPeriodSeconds;
     private final Long reputationRecoverySuccessesPerPoint;
-    private final Boolean abuseControlEnabled;
-    private final Boolean abuseAutoPauseEnabled;
-    private final Long abuseEvaluationWindowSeconds;
-    private final Long abuseMinEgressTasks;
-    private final Double abuseSuppressedSendRateThreshold;
-    private final Double abuseSuppressionAppliedRateThreshold;
-    private final Double abuseSpamComplaintRateThreshold;
-    private final Double abuseHardBounceRateThreshold;
-    private final Double abusePolicyViolationRateThreshold;
-    private final Double abuseUnsubscribeRateThreshold;
-    private final Integer abuseLowReputationScoreThreshold;
 
     /** guardrail profile identifier the quotas were derived from */
     public String profileId() {
@@ -106,14 +93,14 @@ public final class EffectiveTenantQuotas {
         return maxInboundRoutes;
     }
 
-    /** maximum API keys allowed */
-    public Integer maxApiKeys() {
-        return maxApiKeys;
+    /** maximum listener credentials allowed */
+    public Integer maxListenerCredentials() {
+        return maxListenerCredentials;
     }
 
-    /** maximum API keys per listener */
-    public Integer maxApiKeysPerListener() {
-        return maxApiKeysPerListener;
+    /** maximum listener credentials per listener */
+    public Integer maxListenerCredentialsPerListener() {
+        return maxListenerCredentialsPerListener;
     }
 
     /** maximum total routing-script source bytes allowed */
@@ -136,7 +123,7 @@ public final class EffectiveTenantQuotas {
         return maxStorageIntegrations;
     }
 
-    /** maximum webhook endpoints available to mx.http allowed */
+    /** maximum HTTP endpoints allowed */
     public Integer maxHttpEndpoints() {
         return maxHttpEndpoints;
     }
@@ -144,11 +131,6 @@ public final class EffectiveTenantQuotas {
     /** maximum auto-reply templates allowed */
     public Integer maxAutoReplyTemplates() {
         return maxAutoReplyTemplates;
-    }
-
-    /** maximum identity providers allowed */
-    public Integer maxIdentityProviders() {
-        return maxIdentityProviders;
     }
 
     /** maximum manual tenant suppressions allowed */
@@ -281,60 +263,6 @@ public final class EffectiveTenantQuotas {
         return reputationRecoverySuccessesPerPoint;
     }
 
-    /** whether abuse control is enabled */
-    public Boolean abuseControlEnabled() {
-        return abuseControlEnabled;
-    }
-
-    /** whether automatic pausing on abuse is enabled */
-    public Boolean abuseAutoPauseEnabled() {
-        return abuseAutoPauseEnabled;
-    }
-
-    /** abuse evaluation window in seconds */
-    public Long abuseEvaluationWindowSeconds() {
-        return abuseEvaluationWindowSeconds;
-    }
-
-    /** minimum egress tasks before abuse evaluation */
-    public Long abuseMinEgressTasks() {
-        return abuseMinEgressTasks;
-    }
-
-    /** suppressed-send rate abuse threshold */
-    public Double abuseSuppressedSendRateThreshold() {
-        return abuseSuppressedSendRateThreshold;
-    }
-
-    /** suppression-applied rate abuse threshold */
-    public Double abuseSuppressionAppliedRateThreshold() {
-        return abuseSuppressionAppliedRateThreshold;
-    }
-
-    /** spam-complaint rate abuse threshold */
-    public Double abuseSpamComplaintRateThreshold() {
-        return abuseSpamComplaintRateThreshold;
-    }
-
-    /** hard-bounce rate abuse threshold */
-    public Double abuseHardBounceRateThreshold() {
-        return abuseHardBounceRateThreshold;
-    }
-
-    /** policy-violation rate abuse threshold */
-    public Double abusePolicyViolationRateThreshold() {
-        return abusePolicyViolationRateThreshold;
-    }
-
-    /** unsubscribe rate abuse threshold */
-    public Double abuseUnsubscribeRateThreshold() {
-        return abuseUnsubscribeRateThreshold;
-    }
-
-    public Integer abuseLowReputationScoreThreshold() {
-        return abuseLowReputationScoreThreshold;
-    }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -344,17 +272,58 @@ public final class EffectiveTenantQuotas {
             return false;
         }
         EffectiveTenantQuotas that = (EffectiveTenantQuotas) o;
-        return Objects.equals(this.profileId, that.profileId) && Objects.equals(this.profileRef, that.profileRef) && Objects.equals(this.profileDisplayName, that.profileDisplayName) && this.profileIsActive == that.profileIsActive && Objects.equals(this.maxSubmissionListeners, that.maxSubmissionListeners) && Objects.equals(this.maxMtaListeners, that.maxMtaListeners) && Objects.equals(this.maxDomains, that.maxDomains) && Objects.equals(this.maxInboundRoutes, that.maxInboundRoutes) && Objects.equals(this.maxApiKeys, that.maxApiKeys) && Objects.equals(this.maxApiKeysPerListener, that.maxApiKeysPerListener) && Objects.equals(this.maxScriptSourceBytes, that.maxScriptSourceBytes) && Objects.equals(this.maxScriptRevisionsPerListener, that.maxScriptRevisionsPerListener) && Objects.equals(this.maxSmtpRelays, that.maxSmtpRelays) && Objects.equals(this.maxStorageIntegrations, that.maxStorageIntegrations) && Objects.equals(this.maxHttpEndpoints, that.maxHttpEndpoints) && Objects.equals(this.maxAutoReplyTemplates, that.maxAutoReplyTemplates) && Objects.equals(this.maxIdentityProviders, that.maxIdentityProviders) && Objects.equals(this.maxManualTenantSuppressions, that.maxManualTenantSuppressions) && Objects.equals(this.maxRecipientSets, that.maxRecipientSets) && Objects.equals(this.maxRecipientSetMembers, that.maxRecipientSetMembers) && Objects.equals(this.maxRecipientSetMembersPerSet, that.maxRecipientSetMembersPerSet) && Objects.equals(this.maxDedicatedIpLeases, that.maxDedicatedIpLeases) && Objects.equals(this.maxDedicatedIpAddresses, that.maxDedicatedIpAddresses) && Objects.equals(this.submissionBaseRecipientRatePerMinute, that.submissionBaseRecipientRatePerMinute) && Objects.equals(this.submissionBurst, that.submissionBurst) && Objects.equals(this.submissionMaxConcurrency, that.submissionMaxConcurrency) && Objects.equals(this.submissionMinRateMultiplier, that.submissionMinRateMultiplier) && Objects.equals(this.mtaMessageRatePerMinute, that.mtaMessageRatePerMinute) && Objects.equals(this.mtaRecipientRatePerMinute, that.mtaRecipientRatePerMinute) && Objects.equals(this.mtaTaskRatePerMinute, that.mtaTaskRatePerMinute) && Objects.equals(this.mtaBurst, that.mtaBurst) && Objects.equals(this.mtaMaxConcurrency, that.mtaMaxConcurrency) && Objects.equals(this.mtaRspamdScanningEnabled, that.mtaRspamdScanningEnabled) && Objects.equals(this.reputationRecoveryTargetScore, that.reputationRecoveryTargetScore) && Objects.equals(this.reputationSpamComplaintWeight, that.reputationSpamComplaintWeight) && Objects.equals(this.reputationPolicyViolationWeight, that.reputationPolicyViolationWeight) && Objects.equals(this.reputationHardBounceWeight, that.reputationHardBounceWeight) && Objects.equals(this.reputationUnsubscribeWeight, that.reputationUnsubscribeWeight) && Objects.equals(this.reputationNegativeStreakBonusCap, that.reputationNegativeStreakBonusCap) && Objects.equals(this.reputationUnsubscribeWindowSeconds, that.reputationUnsubscribeWindowSeconds) && Objects.equals(this.reputationUnsubscribeThreshold, that.reputationUnsubscribeThreshold) && Objects.equals(this.reputationRecoveryQuietPeriodSeconds, that.reputationRecoveryQuietPeriodSeconds) && Objects.equals(this.reputationRecoverySuccessesPerPoint, that.reputationRecoverySuccessesPerPoint) && Objects.equals(this.abuseControlEnabled, that.abuseControlEnabled) && Objects.equals(this.abuseAutoPauseEnabled, that.abuseAutoPauseEnabled) && Objects.equals(this.abuseEvaluationWindowSeconds, that.abuseEvaluationWindowSeconds) && Objects.equals(this.abuseMinEgressTasks, that.abuseMinEgressTasks) && Objects.equals(this.abuseSuppressedSendRateThreshold, that.abuseSuppressedSendRateThreshold) && Objects.equals(this.abuseSuppressionAppliedRateThreshold, that.abuseSuppressionAppliedRateThreshold) && Objects.equals(this.abuseSpamComplaintRateThreshold, that.abuseSpamComplaintRateThreshold) && Objects.equals(this.abuseHardBounceRateThreshold, that.abuseHardBounceRateThreshold) && Objects.equals(this.abusePolicyViolationRateThreshold, that.abusePolicyViolationRateThreshold) && Objects.equals(this.abuseUnsubscribeRateThreshold, that.abuseUnsubscribeRateThreshold) && Objects.equals(this.abuseLowReputationScoreThreshold, that.abuseLowReputationScoreThreshold);
+        return Objects.equals(this.profileId, that.profileId)
+                && Objects.equals(this.profileRef, that.profileRef)
+                && Objects.equals(this.profileDisplayName, that.profileDisplayName)
+                && this.profileIsActive == that.profileIsActive
+                && Objects.equals(this.maxSubmissionListeners, that.maxSubmissionListeners)
+                && Objects.equals(this.maxMtaListeners, that.maxMtaListeners)
+                && Objects.equals(this.maxDomains, that.maxDomains)
+                && Objects.equals(this.maxInboundRoutes, that.maxInboundRoutes)
+                && Objects.equals(this.maxListenerCredentials, that.maxListenerCredentials)
+                && Objects.equals(this.maxListenerCredentialsPerListener, that.maxListenerCredentialsPerListener)
+                && Objects.equals(this.maxScriptSourceBytes, that.maxScriptSourceBytes)
+                && Objects.equals(this.maxScriptRevisionsPerListener, that.maxScriptRevisionsPerListener)
+                && Objects.equals(this.maxSmtpRelays, that.maxSmtpRelays)
+                && Objects.equals(this.maxStorageIntegrations, that.maxStorageIntegrations)
+                && Objects.equals(this.maxHttpEndpoints, that.maxHttpEndpoints)
+                && Objects.equals(this.maxAutoReplyTemplates, that.maxAutoReplyTemplates)
+                && Objects.equals(this.maxManualTenantSuppressions, that.maxManualTenantSuppressions)
+                && Objects.equals(this.maxRecipientSets, that.maxRecipientSets)
+                && Objects.equals(this.maxRecipientSetMembers, that.maxRecipientSetMembers)
+                && Objects.equals(this.maxRecipientSetMembersPerSet, that.maxRecipientSetMembersPerSet)
+                && Objects.equals(this.maxDedicatedIpLeases, that.maxDedicatedIpLeases)
+                && Objects.equals(this.maxDedicatedIpAddresses, that.maxDedicatedIpAddresses)
+                && Objects.equals(this.submissionBaseRecipientRatePerMinute, that.submissionBaseRecipientRatePerMinute)
+                && Objects.equals(this.submissionBurst, that.submissionBurst)
+                && Objects.equals(this.submissionMaxConcurrency, that.submissionMaxConcurrency)
+                && Objects.equals(this.submissionMinRateMultiplier, that.submissionMinRateMultiplier)
+                && Objects.equals(this.mtaMessageRatePerMinute, that.mtaMessageRatePerMinute)
+                && Objects.equals(this.mtaRecipientRatePerMinute, that.mtaRecipientRatePerMinute)
+                && Objects.equals(this.mtaTaskRatePerMinute, that.mtaTaskRatePerMinute)
+                && Objects.equals(this.mtaBurst, that.mtaBurst)
+                && Objects.equals(this.mtaMaxConcurrency, that.mtaMaxConcurrency)
+                && Objects.equals(this.mtaRspamdScanningEnabled, that.mtaRspamdScanningEnabled)
+                && Objects.equals(this.reputationRecoveryTargetScore, that.reputationRecoveryTargetScore)
+                && Objects.equals(this.reputationSpamComplaintWeight, that.reputationSpamComplaintWeight)
+                && Objects.equals(this.reputationPolicyViolationWeight, that.reputationPolicyViolationWeight)
+                && Objects.equals(this.reputationHardBounceWeight, that.reputationHardBounceWeight)
+                && Objects.equals(this.reputationUnsubscribeWeight, that.reputationUnsubscribeWeight)
+                && Objects.equals(this.reputationNegativeStreakBonusCap, that.reputationNegativeStreakBonusCap)
+                && Objects.equals(this.reputationUnsubscribeWindowSeconds, that.reputationUnsubscribeWindowSeconds)
+                && Objects.equals(this.reputationUnsubscribeThreshold, that.reputationUnsubscribeThreshold)
+                && Objects.equals(this.reputationRecoveryQuietPeriodSeconds, that.reputationRecoveryQuietPeriodSeconds)
+                && Objects.equals(this.reputationRecoverySuccessesPerPoint, that.reputationRecoverySuccessesPerPoint);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.profileId, this.profileRef, this.profileDisplayName, this.profileIsActive, this.maxSubmissionListeners, this.maxMtaListeners, this.maxDomains, this.maxInboundRoutes, this.maxApiKeys, this.maxApiKeysPerListener, this.maxScriptSourceBytes, this.maxScriptRevisionsPerListener, this.maxSmtpRelays, this.maxStorageIntegrations, this.maxHttpEndpoints, this.maxAutoReplyTemplates, this.maxIdentityProviders, this.maxManualTenantSuppressions, this.maxRecipientSets, this.maxRecipientSetMembers, this.maxRecipientSetMembersPerSet, this.maxDedicatedIpLeases, this.maxDedicatedIpAddresses, this.submissionBaseRecipientRatePerMinute, this.submissionBurst, this.submissionMaxConcurrency, this.submissionMinRateMultiplier, this.mtaMessageRatePerMinute, this.mtaRecipientRatePerMinute, this.mtaTaskRatePerMinute, this.mtaBurst, this.mtaMaxConcurrency, this.mtaRspamdScanningEnabled, this.reputationRecoveryTargetScore, this.reputationSpamComplaintWeight, this.reputationPolicyViolationWeight, this.reputationHardBounceWeight, this.reputationUnsubscribeWeight, this.reputationNegativeStreakBonusCap, this.reputationUnsubscribeWindowSeconds, this.reputationUnsubscribeThreshold, this.reputationRecoveryQuietPeriodSeconds, this.reputationRecoverySuccessesPerPoint, this.abuseControlEnabled, this.abuseAutoPauseEnabled, this.abuseEvaluationWindowSeconds, this.abuseMinEgressTasks, this.abuseSuppressedSendRateThreshold, this.abuseSuppressionAppliedRateThreshold, this.abuseSpamComplaintRateThreshold, this.abuseHardBounceRateThreshold, this.abusePolicyViolationRateThreshold, this.abuseUnsubscribeRateThreshold, this.abuseLowReputationScoreThreshold);
+        return Objects.hash(this.profileId, this.profileRef, this.profileDisplayName, this.profileIsActive, this.maxSubmissionListeners, this.maxMtaListeners, this.maxDomains, this.maxInboundRoutes, this.maxListenerCredentials, this.maxListenerCredentialsPerListener, this.maxScriptSourceBytes, this.maxScriptRevisionsPerListener, this.maxSmtpRelays, this.maxStorageIntegrations, this.maxHttpEndpoints, this.maxAutoReplyTemplates, this.maxManualTenantSuppressions, this.maxRecipientSets, this.maxRecipientSetMembers, this.maxRecipientSetMembersPerSet, this.maxDedicatedIpLeases, this.maxDedicatedIpAddresses, this.submissionBaseRecipientRatePerMinute, this.submissionBurst, this.submissionMaxConcurrency, this.submissionMinRateMultiplier, this.mtaMessageRatePerMinute, this.mtaRecipientRatePerMinute, this.mtaTaskRatePerMinute, this.mtaBurst, this.mtaMaxConcurrency, this.mtaRspamdScanningEnabled, this.reputationRecoveryTargetScore, this.reputationSpamComplaintWeight, this.reputationPolicyViolationWeight, this.reputationHardBounceWeight, this.reputationUnsubscribeWeight, this.reputationNegativeStreakBonusCap, this.reputationUnsubscribeWindowSeconds, this.reputationUnsubscribeThreshold, this.reputationRecoveryQuietPeriodSeconds, this.reputationRecoverySuccessesPerPoint);
     }
 
     @Override
     public String toString() {
-        return "EffectiveTenantQuotas[" + "profileId=" + this.profileId + ", " + "profileRef=" + this.profileRef + ", " + "profileDisplayName=" + this.profileDisplayName + ", " + "profileIsActive=" + this.profileIsActive + ", " + "maxSubmissionListeners=" + this.maxSubmissionListeners + ", " + "maxMtaListeners=" + this.maxMtaListeners + ", " + "maxDomains=" + this.maxDomains + ", " + "maxInboundRoutes=" + this.maxInboundRoutes + ", " + "maxApiKeys=" + this.maxApiKeys + ", " + "maxApiKeysPerListener=" + this.maxApiKeysPerListener + ", " + "maxScriptSourceBytes=" + this.maxScriptSourceBytes + ", " + "maxScriptRevisionsPerListener=" + this.maxScriptRevisionsPerListener + ", " + "maxSmtpRelays=" + this.maxSmtpRelays + ", " + "maxStorageIntegrations=" + this.maxStorageIntegrations + ", " + "maxHttpEndpoints=" + this.maxHttpEndpoints + ", " + "maxAutoReplyTemplates=" + this.maxAutoReplyTemplates + ", " + "maxIdentityProviders=" + this.maxIdentityProviders + ", " + "maxManualTenantSuppressions=" + this.maxManualTenantSuppressions + ", " + "maxRecipientSets=" + this.maxRecipientSets + ", " + "maxRecipientSetMembers=" + this.maxRecipientSetMembers + ", " + "maxRecipientSetMembersPerSet=" + this.maxRecipientSetMembersPerSet + ", " + "maxDedicatedIpLeases=" + this.maxDedicatedIpLeases + ", " + "maxDedicatedIpAddresses=" + this.maxDedicatedIpAddresses + ", " + "submissionBaseRecipientRatePerMinute=" + this.submissionBaseRecipientRatePerMinute + ", " + "submissionBurst=" + this.submissionBurst + ", " + "submissionMaxConcurrency=" + this.submissionMaxConcurrency + ", " + "submissionMinRateMultiplier=" + this.submissionMinRateMultiplier + ", " + "mtaMessageRatePerMinute=" + this.mtaMessageRatePerMinute + ", " + "mtaRecipientRatePerMinute=" + this.mtaRecipientRatePerMinute + ", " + "mtaTaskRatePerMinute=" + this.mtaTaskRatePerMinute + ", " + "mtaBurst=" + this.mtaBurst + ", " + "mtaMaxConcurrency=" + this.mtaMaxConcurrency + ", " + "mtaRspamdScanningEnabled=" + this.mtaRspamdScanningEnabled + ", " + "reputationRecoveryTargetScore=" + this.reputationRecoveryTargetScore + ", " + "reputationSpamComplaintWeight=" + this.reputationSpamComplaintWeight + ", " + "reputationPolicyViolationWeight=" + this.reputationPolicyViolationWeight + ", " + "reputationHardBounceWeight=" + this.reputationHardBounceWeight + ", " + "reputationUnsubscribeWeight=" + this.reputationUnsubscribeWeight + ", " + "reputationNegativeStreakBonusCap=" + this.reputationNegativeStreakBonusCap + ", " + "reputationUnsubscribeWindowSeconds=" + this.reputationUnsubscribeWindowSeconds + ", " + "reputationUnsubscribeThreshold=" + this.reputationUnsubscribeThreshold + ", " + "reputationRecoveryQuietPeriodSeconds=" + this.reputationRecoveryQuietPeriodSeconds + ", " + "reputationRecoverySuccessesPerPoint=" + this.reputationRecoverySuccessesPerPoint + ", " + "abuseControlEnabled=" + this.abuseControlEnabled + ", " + "abuseAutoPauseEnabled=" + this.abuseAutoPauseEnabled + ", " + "abuseEvaluationWindowSeconds=" + this.abuseEvaluationWindowSeconds + ", " + "abuseMinEgressTasks=" + this.abuseMinEgressTasks + ", " + "abuseSuppressedSendRateThreshold=" + this.abuseSuppressedSendRateThreshold + ", " + "abuseSuppressionAppliedRateThreshold=" + this.abuseSuppressionAppliedRateThreshold + ", " + "abuseSpamComplaintRateThreshold=" + this.abuseSpamComplaintRateThreshold + ", " + "abuseHardBounceRateThreshold=" + this.abuseHardBounceRateThreshold + ", " + "abusePolicyViolationRateThreshold=" + this.abusePolicyViolationRateThreshold + ", " + "abuseUnsubscribeRateThreshold=" + this.abuseUnsubscribeRateThreshold + ", " + "abuseLowReputationScoreThreshold=" + this.abuseLowReputationScoreThreshold + "]";
+        return "EffectiveTenantQuotas[" + "profileId=" + this.profileId + ", " + "profileRef=" + this.profileRef + ", " + "profileDisplayName=" + this.profileDisplayName + ", " + "profileIsActive=" + this.profileIsActive + ", " + "maxSubmissionListeners=" + this.maxSubmissionListeners + ", " + "maxMtaListeners=" + this.maxMtaListeners + ", " + "maxDomains=" + this.maxDomains + ", " + "maxInboundRoutes=" + this.maxInboundRoutes + ", " + "maxListenerCredentials=" + this.maxListenerCredentials + ", " + "maxListenerCredentialsPerListener=" + this.maxListenerCredentialsPerListener + ", " + "maxScriptSourceBytes=" + this.maxScriptSourceBytes + ", " + "maxScriptRevisionsPerListener=" + this.maxScriptRevisionsPerListener + ", " + "maxSmtpRelays=" + this.maxSmtpRelays + ", " + "maxStorageIntegrations=" + this.maxStorageIntegrations + ", " + "maxHttpEndpoints=" + this.maxHttpEndpoints + ", " + "maxAutoReplyTemplates=" + this.maxAutoReplyTemplates + ", " + "maxManualTenantSuppressions=" + this.maxManualTenantSuppressions + ", " + "maxRecipientSets=" + this.maxRecipientSets + ", " + "maxRecipientSetMembers=" + this.maxRecipientSetMembers + ", " + "maxRecipientSetMembersPerSet=" + this.maxRecipientSetMembersPerSet + ", " + "maxDedicatedIpLeases=" + this.maxDedicatedIpLeases + ", " + "maxDedicatedIpAddresses=" + this.maxDedicatedIpAddresses + ", " + "submissionBaseRecipientRatePerMinute=" + this.submissionBaseRecipientRatePerMinute + ", " + "submissionBurst=" + this.submissionBurst + ", " + "submissionMaxConcurrency=" + this.submissionMaxConcurrency + ", " + "submissionMinRateMultiplier=" + this.submissionMinRateMultiplier + ", " + "mtaMessageRatePerMinute=" + this.mtaMessageRatePerMinute + ", " + "mtaRecipientRatePerMinute=" + this.mtaRecipientRatePerMinute + ", " + "mtaTaskRatePerMinute=" + this.mtaTaskRatePerMinute + ", " + "mtaBurst=" + this.mtaBurst + ", " + "mtaMaxConcurrency=" + this.mtaMaxConcurrency + ", " + "mtaRspamdScanningEnabled=" + this.mtaRspamdScanningEnabled + ", " + "reputationRecoveryTargetScore=" + this.reputationRecoveryTargetScore + ", " + "reputationSpamComplaintWeight=" + this.reputationSpamComplaintWeight + ", " + "reputationPolicyViolationWeight=" + this.reputationPolicyViolationWeight + ", " + "reputationHardBounceWeight=" + this.reputationHardBounceWeight + ", " + "reputationUnsubscribeWeight=" + this.reputationUnsubscribeWeight + ", " + "reputationNegativeStreakBonusCap=" + this.reputationNegativeStreakBonusCap + ", " + "reputationUnsubscribeWindowSeconds=" + this.reputationUnsubscribeWindowSeconds + ", " + "reputationUnsubscribeThreshold=" + this.reputationUnsubscribeThreshold + ", " + "reputationRecoveryQuietPeriodSeconds=" + this.reputationRecoveryQuietPeriodSeconds + ", " + "reputationRecoverySuccessesPerPoint=" + this.reputationRecoverySuccessesPerPoint + "]";
     }
 
     /**
@@ -368,15 +337,14 @@ public final class EffectiveTenantQuotas {
      * @param maxMtaListeners maximum MTA listeners allowed
      * @param maxDomains maximum domains allowed
      * @param maxInboundRoutes maximum inbound routes allowed
-     * @param maxApiKeys maximum API keys allowed
-     * @param maxApiKeysPerListener maximum API keys per listener
+     * @param maxListenerCredentials maximum listener credentials allowed
+     * @param maxListenerCredentialsPerListener maximum listener credentials per listener
      * @param maxScriptSourceBytes maximum total routing-script source bytes allowed
      * @param maxScriptRevisionsPerListener maximum retained routing-script revisions per listener
      * @param maxSmtpRelays maximum SMTP relays allowed
      * @param maxStorageIntegrations maximum storage integrations allowed
-     * @param maxHttpEndpoints maximum webhook endpoints available to mx.http allowed
+     * @param maxHttpEndpoints maximum HTTP endpoints allowed
      * @param maxAutoReplyTemplates maximum auto-reply templates allowed
-     * @param maxIdentityProviders maximum identity providers allowed
      * @param maxManualTenantSuppressions maximum manual tenant suppressions allowed
      * @param maxRecipientSets maximum recipient sets allowed
      * @param maxRecipientSetMembers maximum recipient-set members allowed
@@ -403,20 +371,9 @@ public final class EffectiveTenantQuotas {
      * @param reputationUnsubscribeThreshold unsubscribe count threshold
      * @param reputationRecoveryQuietPeriodSeconds quiet period before recovery in seconds
      * @param reputationRecoverySuccessesPerPoint successful sends required per recovery point
-     * @param abuseControlEnabled whether abuse control is enabled
-     * @param abuseAutoPauseEnabled whether automatic pausing on abuse is enabled
-     * @param abuseEvaluationWindowSeconds abuse evaluation window in seconds
-     * @param abuseMinEgressTasks minimum egress tasks before abuse evaluation
-     * @param abuseSuppressedSendRateThreshold suppressed-send rate abuse threshold
-     * @param abuseSuppressionAppliedRateThreshold suppression-applied rate abuse threshold
-     * @param abuseSpamComplaintRateThreshold spam-complaint rate abuse threshold
-     * @param abuseHardBounceRateThreshold hard-bounce rate abuse threshold
-     * @param abusePolicyViolationRateThreshold policy-violation rate abuse threshold
-     * @param abuseUnsubscribeRateThreshold unsubscribe rate abuse threshold
-     * @param abuseLowReputationScoreThreshold abuseLowReputationScoreThreshold
      */
     @JsonCreator
-    public EffectiveTenantQuotas(String profileId, String profileRef, String profileDisplayName, boolean profileIsActive, Integer maxSubmissionListeners, Integer maxMtaListeners, Integer maxDomains, Integer maxInboundRoutes, Integer maxApiKeys, Integer maxApiKeysPerListener, Integer maxScriptSourceBytes, Integer maxScriptRevisionsPerListener, Integer maxSmtpRelays, Integer maxStorageIntegrations, Integer maxHttpEndpoints, Integer maxAutoReplyTemplates, Integer maxIdentityProviders, Integer maxManualTenantSuppressions, Integer maxRecipientSets, Integer maxRecipientSetMembers, Integer maxRecipientSetMembersPerSet, Integer maxDedicatedIpLeases, Integer maxDedicatedIpAddresses, Double submissionBaseRecipientRatePerMinute, Integer submissionBurst, Integer submissionMaxConcurrency, Double submissionMinRateMultiplier, Double mtaMessageRatePerMinute, Double mtaRecipientRatePerMinute, Double mtaTaskRatePerMinute, Integer mtaBurst, Integer mtaMaxConcurrency, Boolean mtaRspamdScanningEnabled, Integer reputationRecoveryTargetScore, Integer reputationSpamComplaintWeight, Integer reputationPolicyViolationWeight, Integer reputationHardBounceWeight, Integer reputationUnsubscribeWeight, Integer reputationNegativeStreakBonusCap, Long reputationUnsubscribeWindowSeconds, Long reputationUnsubscribeThreshold, Long reputationRecoveryQuietPeriodSeconds, Long reputationRecoverySuccessesPerPoint, Boolean abuseControlEnabled, Boolean abuseAutoPauseEnabled, Long abuseEvaluationWindowSeconds, Long abuseMinEgressTasks, Double abuseSuppressedSendRateThreshold, Double abuseSuppressionAppliedRateThreshold, Double abuseSpamComplaintRateThreshold, Double abuseHardBounceRateThreshold, Double abusePolicyViolationRateThreshold, Double abuseUnsubscribeRateThreshold, Integer abuseLowReputationScoreThreshold) {
+    public EffectiveTenantQuotas(String profileId, String profileRef, String profileDisplayName, boolean profileIsActive, Integer maxSubmissionListeners, Integer maxMtaListeners, Integer maxDomains, Integer maxInboundRoutes, Integer maxListenerCredentials, Integer maxListenerCredentialsPerListener, Integer maxScriptSourceBytes, Integer maxScriptRevisionsPerListener, Integer maxSmtpRelays, Integer maxStorageIntegrations, Integer maxHttpEndpoints, Integer maxAutoReplyTemplates, Integer maxManualTenantSuppressions, Integer maxRecipientSets, Integer maxRecipientSetMembers, Integer maxRecipientSetMembersPerSet, Integer maxDedicatedIpLeases, Integer maxDedicatedIpAddresses, Double submissionBaseRecipientRatePerMinute, Integer submissionBurst, Integer submissionMaxConcurrency, Double submissionMinRateMultiplier, Double mtaMessageRatePerMinute, Double mtaRecipientRatePerMinute, Double mtaTaskRatePerMinute, Integer mtaBurst, Integer mtaMaxConcurrency, Boolean mtaRspamdScanningEnabled, Integer reputationRecoveryTargetScore, Integer reputationSpamComplaintWeight, Integer reputationPolicyViolationWeight, Integer reputationHardBounceWeight, Integer reputationUnsubscribeWeight, Integer reputationNegativeStreakBonusCap, Long reputationUnsubscribeWindowSeconds, Long reputationUnsubscribeThreshold, Long reputationRecoveryQuietPeriodSeconds, Long reputationRecoverySuccessesPerPoint) {
         this.profileId = profileId;
         this.profileRef = profileRef;
         this.profileDisplayName = profileDisplayName;
@@ -425,15 +382,14 @@ public final class EffectiveTenantQuotas {
         this.maxMtaListeners = maxMtaListeners;
         this.maxDomains = maxDomains;
         this.maxInboundRoutes = maxInboundRoutes;
-        this.maxApiKeys = maxApiKeys;
-        this.maxApiKeysPerListener = maxApiKeysPerListener;
+        this.maxListenerCredentials = maxListenerCredentials;
+        this.maxListenerCredentialsPerListener = maxListenerCredentialsPerListener;
         this.maxScriptSourceBytes = maxScriptSourceBytes;
         this.maxScriptRevisionsPerListener = maxScriptRevisionsPerListener;
         this.maxSmtpRelays = maxSmtpRelays;
         this.maxStorageIntegrations = maxStorageIntegrations;
         this.maxHttpEndpoints = maxHttpEndpoints;
         this.maxAutoReplyTemplates = maxAutoReplyTemplates;
-        this.maxIdentityProviders = maxIdentityProviders;
         this.maxManualTenantSuppressions = maxManualTenantSuppressions;
         this.maxRecipientSets = maxRecipientSets;
         this.maxRecipientSetMembers = maxRecipientSetMembers;
@@ -460,16 +416,5 @@ public final class EffectiveTenantQuotas {
         this.reputationUnsubscribeThreshold = reputationUnsubscribeThreshold;
         this.reputationRecoveryQuietPeriodSeconds = reputationRecoveryQuietPeriodSeconds;
         this.reputationRecoverySuccessesPerPoint = reputationRecoverySuccessesPerPoint;
-        this.abuseControlEnabled = abuseControlEnabled;
-        this.abuseAutoPauseEnabled = abuseAutoPauseEnabled;
-        this.abuseEvaluationWindowSeconds = abuseEvaluationWindowSeconds;
-        this.abuseMinEgressTasks = abuseMinEgressTasks;
-        this.abuseSuppressedSendRateThreshold = abuseSuppressedSendRateThreshold;
-        this.abuseSuppressionAppliedRateThreshold = abuseSuppressionAppliedRateThreshold;
-        this.abuseSpamComplaintRateThreshold = abuseSpamComplaintRateThreshold;
-        this.abuseHardBounceRateThreshold = abuseHardBounceRateThreshold;
-        this.abusePolicyViolationRateThreshold = abusePolicyViolationRateThreshold;
-        this.abuseUnsubscribeRateThreshold = abuseUnsubscribeRateThreshold;
-        this.abuseLowReputationScoreThreshold = abuseLowReputationScoreThreshold;
     }
 }

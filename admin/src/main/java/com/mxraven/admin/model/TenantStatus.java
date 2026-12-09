@@ -7,8 +7,8 @@ import com.fasterxml.jackson.annotation.JsonValue;
 public enum TenantStatus {
     /** The tenant is active. */
     ACTIVE("active"),
-    /** The tenant is suspended. */
-    SUSPENDED("suspended");
+    /** The tenant is closed. */
+    CLOSED("closed");
 
     private final String wire;
 

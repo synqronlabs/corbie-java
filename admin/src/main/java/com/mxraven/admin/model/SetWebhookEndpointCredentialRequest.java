@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * Request body for {@code PUT /v2/tenants/{slug}/webhook-endpoints/{id}/credential}.
+ * Request body for {@code PUT /v1/tenants/{slug}/webhook-endpoints/{id}/credential}.
  *
  * <p>The header names where the credential is sent on routing-script
  * {@code mx.http} calls. The value is stored in Vault and never returned. While

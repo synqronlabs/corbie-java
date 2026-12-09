@@ -9,7 +9,7 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 /**
- * Request body for <code>POST /v2/tenants/{slug}/recipient-sets</code>.
+ * Request body for <code>POST /v1/tenants/{slug}/recipient-sets</code>.
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
 public final class CreateRecipientSetRequest {

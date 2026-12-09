@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import java.util.Objects;
 
 /**
- * Request body for {@code POST /v2/tenants/{slug}/listeners}.
+ * Request body for {@code POST /v1/tenants/{slug}/listeners}.
  *
  * <p>A new listener has no routing script and uses the listener-type default:
  * submission listeners deliver through the shared pool, and MTA listeners drop

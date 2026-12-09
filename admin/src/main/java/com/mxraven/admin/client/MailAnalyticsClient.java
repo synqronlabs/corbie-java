@@ -25,7 +25,7 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 
 /**
- * Tenant-scoped mail analytics for the control-plane v2 API.
+ * Tenant-scoped mail analytics for the control-plane v1 API.
  *
  * <p>Every operation is bound to a tenant slug and requires the
  * {@code audit.read} scope. Each endpoint exposes a {@link QueryParams} overload

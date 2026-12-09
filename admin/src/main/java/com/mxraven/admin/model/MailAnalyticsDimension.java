@@ -15,8 +15,8 @@ public enum MailAnalyticsDimension {
     STREAM("stream"),
     /** Groups by submission or MTA channel. */
     CHANNEL("channel"),
-    /** Groups by billable metric. */
-    BILLABLE_METRIC("billable_metric"),
+    /** Groups by usage metric. */
+    USAGE_METRIC("usage_metric"),
     /** Groups by terminal outcome. */
     OUTCOME("outcome"),
     /** Groups by SMTP response class. */

@@ -3,25 +3,19 @@ package com.mxraven.admin.model;
 import com.mxraven.admin.internal.Java8;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonCreator;
-import java.util.Objects;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * One application installation in a workspace.
- *
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
 public final class ConnectedAppInstallation {
     private final String id;
-    private final String tenantId;
-    private final String appId;
+    private final String appName;
     private final String clientId;
-    private final String displayName;
-    private final String homepageUrl;
-    private final List<String> grantedScopes;
-    private final ConnectedAppInstallationStatus status;
-    private final ConnectedAppGrantor grantedBy;
-    private final String grantedAt;
+    private final List<String> scopes;
+    private final String approvedAt;
     private final String lastUsedAt;
 
     /** installation identifier */
@@ -29,51 +23,27 @@ public final class ConnectedAppInstallation {
         return id;
     }
 
-    /** owning tenant */
-    public String tenantId() {
-        return tenantId;
+    /** application display name */
+    public String appName() {
+        return appName;
     }
 
-    /** registered application identifier */
-    public String appId() {
-        return appId;
-    }
-
-    /** identity-provider client identifier */
+    /** application's OAuth client identifier */
     public String clientId() {
         return clientId;
     }
 
-    /** application display name */
-    public String displayName() {
-        return displayName;
-    }
-
-    /** application homepage */
-    public String homepageUrl() {
-        return homepageUrl;
-    }
-
-    /** scopes approved for this installation */
-    public List<String> grantedScopes() {
-        return grantedScopes;
-    }
-
-    /** lifecycle state */
-    public ConnectedAppInstallationStatus status() {
-        return status;
-    }
-
-    /** principal that approved the installation */
-    public ConnectedAppGrantor grantedBy() {
-        return grantedBy;
+    /** permissions granted to the installation */
+    public List<String> scopes() {
+        return scopes;
     }
 
     /** approval timestamp */
-    public String grantedAt() {
-        return grantedAt;
+    public String approvedAt() {
+        return approvedAt;
     }
 
+    /** last authenticated call, when the application has called */
     public String lastUsedAt() {
         return lastUsedAt;
     }
@@ -87,50 +57,42 @@ public final class ConnectedAppInstallation {
             return false;
         }
         ConnectedAppInstallation that = (ConnectedAppInstallation) o;
-        return Objects.equals(this.id, that.id) && Objects.equals(this.tenantId, that.tenantId) && Objects.equals(this.appId, that.appId) && Objects.equals(this.clientId, that.clientId) && Objects.equals(this.displayName, that.displayName) && Objects.equals(this.homepageUrl, that.homepageUrl) && Objects.equals(this.grantedScopes, that.grantedScopes) && Objects.equals(this.status, that.status) && Objects.equals(this.grantedBy, that.grantedBy) && Objects.equals(this.grantedAt, that.grantedAt) && Objects.equals(this.lastUsedAt, that.lastUsedAt);
+        return Objects.equals(this.id, that.id)
+                && Objects.equals(this.appName, that.appName)
+                && Objects.equals(this.clientId, that.clientId)
+                && Objects.equals(this.scopes, that.scopes)
+                && Objects.equals(this.approvedAt, that.approvedAt)
+                && Objects.equals(this.lastUsedAt, that.lastUsedAt);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.id, this.tenantId, this.appId, this.clientId, this.displayName, this.homepageUrl, this.grantedScopes, this.status, this.grantedBy, this.grantedAt, this.lastUsedAt);
+        return Objects.hash(this.id, this.appName, this.clientId, this.scopes, this.approvedAt, this.lastUsedAt);
     }
 
     @Override
     public String toString() {
-        return "ConnectedAppInstallation[" + "id=" + this.id + ", " + "tenantId=" + this.tenantId + ", " + "appId=" + this.appId + ", " + "clientId=" + this.clientId + ", " + "displayName=" + this.displayName + ", " + "homepageUrl=" + this.homepageUrl + ", " + "grantedScopes=" + this.grantedScopes + ", " + "status=" + this.status + ", " + "grantedBy=" + this.grantedBy + ", " + "grantedAt=" + this.grantedAt + ", " + "lastUsedAt=" + this.lastUsedAt + "]";
+        return "ConnectedAppInstallation[" + "id=" + this.id + ", " + "appName=" + this.appName + ", " + "clientId=" + this.clientId + ", " + "scopes=" + this.scopes + ", " + "approvedAt=" + this.approvedAt + ", " + "lastUsedAt=" + this.lastUsedAt + "]";
     }
 
     /**
      * Creates a new ConnectedAppInstallation.
      *
      * @param id installation identifier
-     * @param tenantId owning tenant
-     * @param appId registered application identifier
-     * @param clientId identity-provider client identifier
-     * @param displayName application display name
-     * @param homepageUrl application homepage
-     * @param grantedScopes scopes approved for this installation
-     * @param status lifecycle state
-     * @param grantedBy principal that approved the installation
-     * @param grantedAt approval timestamp
-     * @param lastUsedAt lastUsedAt
+     * @param appName application display name
+     * @param clientId application's OAuth client identifier
+     * @param scopes permissions granted to the installation
+     * @param approvedAt approval timestamp
+     * @param lastUsedAt last authenticated call, when the application has called
      */
     @JsonCreator
-    public ConnectedAppInstallation(String id, String tenantId, String appId, String clientId, String displayName, String homepageUrl, List<String> grantedScopes, ConnectedAppInstallationStatus status, ConnectedAppGrantor grantedBy, String grantedAt, String lastUsedAt) {
+    public ConnectedAppInstallation(String id, String appName, String clientId, List<String> scopes, String approvedAt, String lastUsedAt) {
+        scopes = scopes == null ? Java8.list() : Java8.copyList(scopes);
         this.id = id;
-        this.tenantId = tenantId;
-        this.appId = appId;
+        this.appName = appName;
         this.clientId = clientId;
-        this.displayName = displayName;
-        this.homepageUrl = homepageUrl;
-        this.status = status;
-        this.grantedBy = grantedBy;
-        this.grantedAt = grantedAt;
+        this.scopes = scopes;
+        this.approvedAt = approvedAt;
         this.lastUsedAt = lastUsedAt;
-        this.grantedScopes = grantedScopes == null ? Java8.list() : Java8.copyList(grantedScopes);
     }
-
-    /**
-         * Creates an installation, copying the granted-scope list.
-         */
 }

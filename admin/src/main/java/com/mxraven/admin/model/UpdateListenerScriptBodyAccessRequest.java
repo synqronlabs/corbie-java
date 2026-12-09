@@ -6,7 +6,7 @@ import java.util.Objects;
 
 /**
  * Request body for
- * {@code PUT /v2/tenants/{slug}/listeners/{id}/script/body-access}.
+ * {@code PUT /v1/tenants/{slug}/listeners/{id}/script/body-access}.
  *
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)

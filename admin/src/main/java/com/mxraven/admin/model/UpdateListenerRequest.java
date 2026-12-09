@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import java.util.Objects;
 
 /**
- * Request body for <code>PUT /v2/tenants/{slug}/listeners/{listener_id}</code>.
+ * Request body for <code>PUT /v1/tenants/{slug}/listeners/{listener_id}</code>.
  * Only the display name is writable through this operation.
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)

@@ -60,41 +60,41 @@ class AdminClientTest {
         String path = exchange.getRequestURI().getPath();
         String method = exchange.getRequestMethod();
 
-        if (path.equals("/v2/tenants/acme/domains") && method.equals("GET")) {
+        if (path.equals("/v1/tenants/acme/domains") && method.equals("GET")) {
             exchange.getResponseHeaders().add("X-Next-Page-Token", "next-token");
             respond(exchange, 200, "[" + domainJSON() + "]");
-        } else if (path.equals("/v2/tenants/acme/domains") && method.equals("POST")) {
+        } else if (path.equals("/v1/tenants/acme/domains") && method.equals("POST")) {
             respond(exchange, 201, domainJSON());
-        } else if (path.equals("/v2/tenants/acme/listeners") && method.equals("POST")) {
+        } else if (path.equals("/v1/tenants/acme/listeners") && method.equals("POST")) {
             respond(exchange, 201, listenerJSON());
-        } else if (path.equals("/v2/tenants/acme/listeners/l1") && method.equals("GET")) {
+        } else if (path.equals("/v1/tenants/acme/listeners/l1") && method.equals("GET")) {
             respond(exchange, 200, listenerJSON());
-        } else if (path.equals("/v2/tenants/acme/listeners/l1/notifications") && method.equals("GET")) {
+        } else if (path.equals("/v1/tenants/acme/listeners/l1/notifications") && method.equals("GET")) {
             respond(exchange, 200, listenerNotificationsJSON(true));
-        } else if (path.equals("/v2/tenants/acme/listeners/l1/notifications") && method.equals("PUT")) {
+        } else if (path.equals("/v1/tenants/acme/listeners/l1/notifications") && method.equals("PUT")) {
             respond(exchange, 200, listenerNotificationsJSON(false));
-        } else if (path.equals("/v2/tenants/acme/mail-analytics/listener-overview") && method.equals("GET")) {
+        } else if (path.equals("/v1/tenants/acme/mail-analytics/listener-overview") && method.equals("GET")) {
             respond(exchange, 200, mailAnalyticsListenerOverviewJSON());
-        } else if (path.equals("/v2/tenants/acme/mta-rate-limit-override") && method.equals("GET")) {
+        } else if (path.equals("/v1/tenants/acme/mta-rate-limit-override") && method.equals("GET")) {
             respond(exchange, 200, mtaRateLimitOverrideJSON());
-        } else if (path.equals("/v2/tenants/acme/mta-rate-limit-override") && method.equals("PUT")) {
+        } else if (path.equals("/v1/tenants/acme/mta-rate-limit-override") && method.equals("PUT")) {
             respond(exchange, 200, mtaRateLimitOverrideJSON());
-        } else if (path.equals("/v2/tenants/acme/domains/d1") && method.equals("GET")) {
+        } else if (path.equals("/v1/tenants/acme/domains/d1") && method.equals("GET")) {
             respond(exchange, 200, domainJSON());
-        } else if (path.equals("/v2/tenants/acme/domains/d1") && method.equals("PUT")) {
+        } else if (path.equals("/v1/tenants/acme/domains/d1") && method.equals("PUT")) {
             respond(exchange, 200, domainJSON());
-        } else if (path.equals("/v2/tenants/acme/auto-reply-templates/ref/welcome") && method.equals("GET")) {
+        } else if (path.equals("/v1/tenants/acme/auto-reply-templates/ref/welcome") && method.equals("GET")) {
             respond(exchange, 200, autoReplyTemplateJSON());
-        } else if (path.equals("/v2/tenants/acme/storage-integrations/ref/archive") && method.equals("GET")) {
+        } else if (path.equals("/v1/tenants/acme/storage-integrations/ref/archive") && method.equals("GET")) {
             respond(exchange, 200, storageIntegrationJSON());
-        } else if (path.equals("/v2/tenants/acme/webhook-endpoints/ref/hooks") && method.equals("GET")) {
+        } else if (path.equals("/v1/tenants/acme/webhook-endpoints/ref/hooks") && method.equals("GET")) {
             respond(exchange, 200, webhookEndpointJSON());
-        } else if (path.equals("/v2/tenants/acme/smtp-forward-destinations/ref/forwarding")
+        } else if (path.equals("/v1/tenants/acme/smtp-forward-destinations/ref/forwarding")
                 && method.equals("GET")) {
             respond(exchange, 200, smtpForwardDestinationJSON());
-        } else if (path.equals("/v2/tenants/acme/smtp-relays/ref/primary") && method.equals("GET")) {
+        } else if (path.equals("/v1/tenants/acme/smtp-relays/ref/primary") && method.equals("GET")) {
             respond(exchange, 200, smtpRelayJSON());
-        } else if (path.equals("/v2/tenants/acme/smtp-relays/r1") && method.equals("DELETE")) {
+        } else if (path.equals("/v1/tenants/acme/smtp-relays/r1") && method.equals("DELETE")) {
             exchange.sendResponseHeaders(204, -1);
             exchange.close();
         } else {
@@ -250,23 +250,23 @@ class AdminClientTest {
     @Test
     void getByRefResolvesAndRebindsToIdPath() throws IOException {
         assertEquals("art1", client().workspace("acme").autoReplyTemplates().getByRef("welcome").id());
-        assertEquals("/v2/tenants/acme/auto-reply-templates/ref/welcome", LAST_PATH.get());
+        assertEquals("/v1/tenants/acme/auto-reply-templates/ref/welcome", LAST_PATH.get());
 
         assertEquals("s1", client().workspace("acme").storageIntegrations().getByRef("archive").id());
-        assertEquals("/v2/tenants/acme/storage-integrations/ref/archive", LAST_PATH.get());
+        assertEquals("/v1/tenants/acme/storage-integrations/ref/archive", LAST_PATH.get());
 
         assertEquals("w1", client().workspace("acme").webhookEndpoints().getByRef("hooks").id());
-        assertEquals("/v2/tenants/acme/webhook-endpoints/ref/hooks", LAST_PATH.get());
+        assertEquals("/v1/tenants/acme/webhook-endpoints/ref/hooks", LAST_PATH.get());
 
         assertEquals("f1", client().workspace("acme").smtpForwardDestinations().getByRef("forwarding").id());
-        assertEquals("/v2/tenants/acme/smtp-forward-destinations/ref/forwarding", LAST_PATH.get());
+        assertEquals("/v1/tenants/acme/smtp-forward-destinations/ref/forwarding", LAST_PATH.get());
 
         SmtpRelay relay = client().workspace("acme").smtpRelays().getByRef("primary");
         assertEquals("r1", relay.id());
-        assertEquals("/v2/tenants/acme/smtp-relays/ref/primary", LAST_PATH.get());
+        assertEquals("/v1/tenants/acme/smtp-relays/ref/primary", LAST_PATH.get());
 
         relay.delete();
-        assertEquals("/v2/tenants/acme/smtp-relays/r1", LAST_PATH.get());
+        assertEquals("/v1/tenants/acme/smtp-relays/r1", LAST_PATH.get());
     }
 
     @Test
@@ -275,14 +275,14 @@ class AdminClientTest {
 
         ListenerNotificationSetting setting = listener.notificationSetting();
         assertEquals("GET", LAST_METHOD.get());
-        assertEquals("/v2/tenants/acme/listeners/l1/notifications", LAST_PATH.get());
+        assertEquals("/v1/tenants/acme/listeners/l1/notifications", LAST_PATH.get());
         assertTrue(setting.enabled());
         assertEquals("mxraven.client.events", setting.subject());
         assertEquals("listener-l1-events", setting.consumer());
 
         ListenerNotificationSetting updated = listener.updateNotifications(n -> n.enabled(false));
         assertEquals("PUT", LAST_METHOD.get());
-        assertEquals("/v2/tenants/acme/listeners/l1/notifications", LAST_PATH.get());
+        assertEquals("/v1/tenants/acme/listeners/l1/notifications", LAST_PATH.get());
         assertTrue(LAST_BODY.get().contains("\"enabled\":false"));
         assertFalse(updated.enabled());
     }
@@ -292,7 +292,7 @@ class AdminClientTest {
         MailAnalyticsListenerOverview overview = client().workspace("acme").mailAnalytics()
                 .getMailAnalyticsListenerOverview("2026-09-01T00:00:00Z", "2026-09-02T00:00:00Z", "l1");
         assertEquals("GET", LAST_METHOD.get());
-        assertEquals("/v2/tenants/acme/mail-analytics/listener-overview", LAST_PATH.get());
+        assertEquals("/v1/tenants/acme/mail-analytics/listener-overview", LAST_PATH.get());
         assertTrue(LAST_QUERY.get().contains("listener_id=l1"));
         assertEquals(MailAnalyticsBucketGranularity.HOUR, overview.bucketGranularity());
         assertEquals(MailAnalyticsListenerState.CURRENT, overview.listener().listenerState());
@@ -319,8 +319,8 @@ class AdminClientTest {
     @Test
     void defaultsToTheProductionBaseUrl() {
         AdminClient client = new AdminClient("token");
-        assertEquals("https://api.mxraven.com", client.baseUrl());
+        assertEquals("https://api.corbie.sh", client.baseUrl());
         assertEquals(AdminClient.DEFAULT_BASE_URL, client.baseUrl());
-        assertEquals("v2", client.apiVersion());
+        assertEquals("v1", client.apiVersion());
     }
 }

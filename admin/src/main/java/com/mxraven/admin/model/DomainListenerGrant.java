@@ -26,7 +26,7 @@ public final class DomainListenerGrant {
         return listenerDisplayName;
     }
 
-    /** always {@code submission} in v2 */
+    /** always {@code submission} */
     public ListenerType listenerType() {
         return listenerType;
     }
@@ -78,7 +78,7 @@ public final class DomainListenerGrant {
      *
      * @param listenerId identifier of the granted listener
      * @param listenerDisplayName human-readable listener name
-     * @param listenerType always {@code submission} in v2
+     * @param listenerType always {@code submission}
      * @param streamType {@code transactional} or {@code marketing}
      * @param domainStatus {@code pending}, {@code verified}, or {@code suspended}
      * @param subdomainScope {@code exact} or {@code include_subdomains}

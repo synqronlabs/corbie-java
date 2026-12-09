@@ -9,8 +9,8 @@ public enum MailAnalyticsMetric {
     EGRESS_TASKS("egress_tasks"),
     /** Egress data bytes. */
     DATA_BYTES("data_bytes"),
-    /** Billable units. */
-    BILLABLE_UNITS("billable_units"),
+    /** Usage units. */
+    USAGE_UNITS("usage_units"),
     /** Tasks with a terminal outcome. */
     TERMINAL_TASKS("terminal_tasks"),
     /** Tasks that succeeded. */

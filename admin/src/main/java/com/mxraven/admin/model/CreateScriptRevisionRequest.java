@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import java.util.Objects;
 
 /**
- * Request body for {@code POST /v2/tenants/{slug}/listeners/{id}/script/revisions}.
+ * Request body for {@code POST /v1/tenants/{slug}/listeners/{id}/script/revisions}.
  *
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)

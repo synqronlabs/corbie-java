@@ -37,7 +37,7 @@ public final class ManageListenersExample {
 
             // Child clients scoped to this listener:
             listener.routingScripts().listRevisions();
-            listener.apiKeys().list();
+            listener.credentials().list();
 
             listener.delete();
         }

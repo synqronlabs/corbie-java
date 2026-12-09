@@ -7,7 +7,7 @@ import java.util.Objects;
 import java.util.List;
 
 /**
- * RFC 9457 Problem Details as returned by the v2 control plane with the
+ * RFC 9457 Problem Details as returned by the v1 control plane with the
  * {@code application/problem+json} media type.
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)

@@ -94,7 +94,7 @@ class RoutingScriptsClientTest {
     @Test
     void readsThePublishedScriptAndItsRevision() throws Exception {
         ListenerScript script = scripts.get();
-        assertEquals("/v2/tenants/acme/listeners/l1/script", path.get());
+        assertEquals("/v1/tenants/acme/listeners/l1/script", path.get());
         assertTrue(script.bodyAccess());
         assertEquals(ListenerType.MTA, script.listenerType());
         assertNotNull(script.published());
@@ -123,7 +123,7 @@ class RoutingScriptsClientTest {
     void deletesThePublishedScript() throws Exception {
         scripts.delete();
         assertEquals("DELETE", method.get());
-        assertEquals("/v2/tenants/acme/listeners/l1/script", path.get());
+        assertEquals("/v1/tenants/acme/listeners/l1/script", path.get());
     }
 
     @Test
@@ -133,7 +133,7 @@ class RoutingScriptsClientTest {
         assertEquals(1, result.intents().size());
 
         scripts.publish(3);
-        assertEquals("/v2/tenants/acme/listeners/l1/script/revisions/3/publish", path.get());
+        assertEquals("/v1/tenants/acme/listeners/l1/script/revisions/3/publish", path.get());
 
         scripts.rollback(2);
         assertEquals("{\"revision\":2}", body.get());

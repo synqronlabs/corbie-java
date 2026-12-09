@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import java.util.Objects;
 
 /**
- * Request body for <code>PUT /v2/tenants/{slug}/smtp-relays/{relay_id}</code>. This
+ * Request body for <code>PUT /v1/tenants/{slug}/smtp-relays/{relay_id}</code>. This
  * is a full replacement of the relay configuration and credentials.
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)

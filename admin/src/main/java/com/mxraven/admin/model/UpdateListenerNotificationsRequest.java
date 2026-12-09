@@ -6,7 +6,7 @@ import java.util.Objects;
 
 /**
  * Request body for
- * <code>PUT /v2/tenants/{slug}/listeners/{listener_id}/notifications</code>.
+ * <code>PUT /v1/tenants/{slug}/listeners/{listener_id}/notifications</code>.
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
 public final class UpdateListenerNotificationsRequest {

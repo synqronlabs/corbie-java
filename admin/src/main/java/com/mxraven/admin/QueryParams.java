@@ -6,7 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Fluent builder for v2 query parameters. Null values are ignored, so optional
+ * Fluent builder for v1 query parameters. Null values are ignored, so optional
  * filters can be chained unconditionally.
  */
 public final class QueryParams {

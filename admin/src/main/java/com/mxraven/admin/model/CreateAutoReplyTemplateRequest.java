@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 import java.util.List;
 
 /**
- * Request body for <code>POST /v2/tenants/{slug}/auto-reply-templates</code>.
+ * Request body for <code>POST /v1/tenants/{slug}/auto-reply-templates</code>.
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
 public final class CreateAutoReplyTemplateRequest {

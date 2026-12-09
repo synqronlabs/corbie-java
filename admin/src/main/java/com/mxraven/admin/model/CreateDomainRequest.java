@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import java.util.Objects;
 
 /**
- * Request body for <code>POST /v2/tenants/{slug}/domains</code>.
+ * Request body for <code>POST /v1/tenants/{slug}/domains</code>.
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
 public final class CreateDomainRequest {

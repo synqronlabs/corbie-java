@@ -8,7 +8,7 @@ import java.util.Objects;
 
 /**
  * Request body for
- * {@code POST /v2/smtp-forward-destination-verifications/confirm}.
+ * {@code POST /v1/smtp-forward-destination-verifications/confirm}.
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
 public final class ConfirmSmtpForwardDestinationRequest {

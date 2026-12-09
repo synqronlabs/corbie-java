@@ -9,7 +9,7 @@ import java.util.Map;
 
 /**
  * Request body for
- * {@code POST /v2/tenants/{slug}/listeners/{id}/script/revisions/{revision}/simulate}.
+ * {@code POST /v1/tenants/{slug}/listeners/{id}/script/revisions/{revision}/simulate}.
  *
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)

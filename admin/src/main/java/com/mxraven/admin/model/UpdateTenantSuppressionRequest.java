@@ -7,7 +7,7 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
- * Request body for <code>PUT /v2/tenants/{slug}/suppressions/{email_address}</code>.
+ * Request body for <code>PUT /v1/tenants/{slug}/suppressions/{email_address}</code>.
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
 @JsonInclude(JsonInclude.Include.ALWAYS)

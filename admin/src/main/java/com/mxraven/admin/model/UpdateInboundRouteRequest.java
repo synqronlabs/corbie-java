@@ -6,7 +6,7 @@ import java.util.Objects;
 
 /**
  * Request body for
- * <code>PUT /v2/tenants/{slug}/inbound-routes/{route_id}</code>.
+ * <code>PUT /v1/tenants/{slug}/inbound-routes/{route_id}</code>.
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
 public final class UpdateInboundRouteRequest {

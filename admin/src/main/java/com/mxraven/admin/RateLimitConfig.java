@@ -5,7 +5,7 @@ import java.time.Duration;
 /**
  * Client-wide control-plane rate-limit behaviour.
  *
- * <p>The v2 control plane signals limits with a {@code 429} response and a
+ * <p>The v1 control plane signals limits with a {@code 429} response and a
  * {@code Retry-After} header (seconds or an HTTP date). When enabled,
  * {@link AdminClient} waits for that delay and transparently retries <em>GET</em>
  * and <em>DELETE</em> requests up to {@link #maxRetries()} times before surfacing a

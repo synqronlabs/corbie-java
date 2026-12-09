@@ -2,7 +2,7 @@ package com.mxraven.admin.model;
 
 import com.mxraven.admin.AdminClient;
 import com.mxraven.admin.Entity;
-import com.mxraven.admin.client.ApiKeysClient;
+import com.mxraven.admin.client.ListenerCredentialsClient;
 import com.mxraven.admin.client.RoutingScriptsClient;
 import com.mxraven.admin.client.SendingDomainPoliciesClient;
 import com.mxraven.admin.client.ListenerMtaRateLimitClient;
@@ -16,7 +16,7 @@ import java.util.function.Consumer;
  * <p>Listener type, stream, scanning, notification settings, and the routing
  * script are immutable through the plain update; use the dedicated operations.
  * Reach the listener's strictly-owned children through {@link #routingScripts()},
- * {@link #apiKeys()}, {@link #sendingDomainPolicy()}, and {@link #mtaRateLimit()}.
+ * {@link #credentials()}, {@link #sendingDomainPolicy()}, and {@link #mtaRateLimit()}.
  */
 public final class Listener extends Entity<ListenerData> {
     /**
@@ -260,12 +260,12 @@ public final class Listener extends Entity<ListenerData> {
     }
 
     /**
-     * Returns a client for the listener's API keys.
+     * Returns a client for the listener's credentials.
      *
-     * @return the API keys client
+     * @return the credentials client
      */
-    public ApiKeysClient apiKeys() {
-        return new ApiKeysClient(client, path + "/api-keys");
+    public ListenerCredentialsClient credentials() {
+        return new ListenerCredentialsClient(client, path + "/credentials");
     }
 
     /**

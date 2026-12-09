@@ -8,7 +8,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.module.paramnames.ParameterNamesModule;
-import com.mxraven.admin.client.AuthClient;
 import com.mxraven.admin.exception.ApiException;
 
 import java.io.IOException;
@@ -33,13 +32,13 @@ import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
 
 /**
- * Client for the mxRaven control-plane v2 REST API.
+ * Client for the Corbie control-plane v1 REST API.
  *
- * <p>Construct one with the control-plane base URL and a ZITADEL-issued bearer
- * access token, then reach resource families through the typed accessors:
+ * <p>Construct one with the control-plane base URL and a bearer token, then
+ * reach resource families through the typed accessors:
  *
  * <pre>
- * AdminClient admin = new AdminClient("https://api.mxraven.com", token);
+ * AdminClient admin = new AdminClient("https://api.corbie.sh", token);
  * for (Domain domain : admin.workspace("my-workspace").domains().list()) {
  *     System.out.println(domain.domainName() + " " + domain.status());
  * }
@@ -53,13 +52,13 @@ public final class AdminClient implements AutoCloseable {
      * Default control-plane API version. Every request path is prefixed with
      * {@code "/" + apiVersion} in a single place, so clients never hardcode it.
      */
-    public static final String DEFAULT_API_VERSION = "v2";
+    public static final String DEFAULT_API_VERSION = "v1";
 
     /**
-     * Default mxRaven control-plane base URL. Used by the constructors that omit
+     * Default Corbie control-plane base URL. Used by the constructors that omit
      * a base URL; pass an explicit URL to target another environment.
      */
-    public static final String DEFAULT_BASE_URL = "https://api.mxraven.com";
+    public static final String DEFAULT_BASE_URL = "https://api.corbie.sh";
 
     private static final ObjectMapper DEFAULT_MAPPER = new ObjectMapper()
             .registerModule(new ParameterNamesModule())
@@ -79,7 +78,7 @@ public final class AdminClient implements AutoCloseable {
     /**
      * Construct a client against {@link #DEFAULT_BASE_URL}.
      *
-     * @param token ZITADEL-issued bearer access token
+     * @param token bearer access token
      */
     public AdminClient(String token) {
         this(DEFAULT_BASE_URL, token, RateLimitConfig.defaults(), DEFAULT_API_VERSION);
@@ -89,7 +88,7 @@ public final class AdminClient implements AutoCloseable {
      * Construct a client against {@link #DEFAULT_BASE_URL} with explicit
      * rate-limit behaviour.
      *
-     * @param token ZITADEL-issued bearer access token
+     * @param token bearer access token
      * @param rateLimitConfig client-wide rate-limit behaviour
      */
     public AdminClient(String token, RateLimitConfig rateLimitConfig) {
@@ -100,7 +99,7 @@ public final class AdminClient implements AutoCloseable {
      * Construct a client against {@link #DEFAULT_BASE_URL} with a custom HTTP
      * client and mapper.
      *
-     * @param token ZITADEL-issued bearer access token
+     * @param token bearer access token
      * @param http HTTP client used to send requests
      * @param json mapper used to encode and decode JSON
      */
@@ -112,7 +111,7 @@ public final class AdminClient implements AutoCloseable {
      * Construct a client against an explicit control-plane base URL.
      *
      * @param baseUrl control-plane base URL; trailing slashes are stripped
-     * @param token ZITADEL-issued bearer access token
+     * @param token bearer access token
      */
     public AdminClient(String baseUrl, String token) {
         this(baseUrl, token, RateLimitConfig.defaults(), DEFAULT_API_VERSION);
@@ -122,7 +121,7 @@ public final class AdminClient implements AutoCloseable {
      * Construct a client with explicit rate-limit behaviour.
      *
      * @param baseUrl control-plane base URL; trailing slashes are stripped
-     * @param token ZITADEL-issued bearer access token
+     * @param token bearer access token
      * @param rateLimitConfig client-wide rate-limit behaviour
      */
     public AdminClient(String baseUrl, String token, RateLimitConfig rateLimitConfig) {
@@ -131,11 +130,11 @@ public final class AdminClient implements AutoCloseable {
 
     /**
      * Construct a client targeting a specific control-plane API version. The
-     * version is prepended to every request path (for example {@code "v2"}
-     * yields {@code /v2/...}). Pass {@link #DEFAULT_API_VERSION} for the default.
+     * version is prepended to every request path (for example {@code "v1"}
+     * yields {@code /v1/...}). Pass {@link #DEFAULT_API_VERSION} for the default.
      *
      * @param baseUrl control-plane base URL; trailing slashes are stripped
-     * @param token ZITADEL-issued bearer access token
+     * @param token bearer access token
      * @param apiVersion API version prefix applied to every request path
      */
     public AdminClient(String baseUrl, String token, String apiVersion) {
@@ -146,7 +145,7 @@ public final class AdminClient implements AutoCloseable {
      * Construct a client with explicit rate-limit behaviour and API version.
      *
      * @param baseUrl control-plane base URL; trailing slashes are stripped
-     * @param token ZITADEL-issued bearer access token
+     * @param token bearer access token
      * @param rateLimitConfig client-wide rate-limit behaviour
      * @param apiVersion API version prefix applied to every request path
      */
@@ -166,7 +165,7 @@ public final class AdminClient implements AutoCloseable {
      * explicit base URL.
      *
      * @param baseUrl control-plane base URL; trailing slashes are stripped
-     * @param token ZITADEL-issued bearer access token
+     * @param token bearer access token
      * @param http HTTP client used to send requests
      * @param json mapper used to encode and decode JSON
      */
@@ -204,7 +203,7 @@ public final class AdminClient implements AutoCloseable {
     /**
      * The control-plane API version prefix applied to every request path.
      *
-     * @return the API version prefix, for example {@code "v2"}
+     * @return the API version prefix, for example {@code "v1"}
      */
     public String apiVersion() {
         return apiVersion;
@@ -239,17 +238,6 @@ public final class AdminClient implements AutoCloseable {
      */
     public Workspace workspace(String tenantSlug) {
         return new Workspace(this, tenantSlug);
-    }
-
-    // --- Public (unauthenticated) families -----------------------------------
-
-    /**
-     * Public tenant login context; works with a blank token.
-     *
-     * @return a client for the public authentication family
-     */
-    public AuthClient auth() {
-        return new AuthClient(this);
     }
 
     /**
@@ -435,7 +423,7 @@ public final class AdminClient implements AutoCloseable {
     /**
      * Prepend the configured API version to a client-relative path. Paths that
      * already carry the version prefix are left untouched, so callers may pass
-     * either {@code "/tenants/acme"} or {@code "/v2/tenants/acme"}.
+     * either {@code "/tenants/acme"} or {@code "/v1/tenants/acme"}.
      */
     private String resolvePath(String path) {
         String prefix = "/" + apiVersion;

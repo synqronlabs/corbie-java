@@ -3,20 +3,22 @@ package com.mxraven.admin.model;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** SAML request binding. */
-public enum SamlBinding {
-    /** Unspecified binding. */
-    UNSPECIFIED("unspecified"),
-    /** HTTP redirect binding. */
-    REDIRECT("redirect"),
-    /** HTTP POST binding. */
-    POST("post"),
-    /** SAML artifact binding. */
-    ARTIFACT("artifact");
+/** Lifecycle state of a workspace invite. */
+public enum InviteStatus {
+    /** Waiting for the invitee. */
+    PENDING("pending"),
+    /** Accepted by a person whose provider did not report a verified email, waiting for confirmation. */
+    AWAITING_CONFIRMATION("awaiting_confirmation"),
+    /** Accepted. */
+    ACCEPTED("accepted"),
+    /** Revoked. */
+    REVOKED("revoked"),
+    /** Expired. */
+    EXPIRED("expired");
 
     private final String wire;
 
-    SamlBinding(String wire) {
+    InviteStatus(String wire) {
         this.wire = wire;
     }
 
@@ -38,15 +40,15 @@ public enum SamlBinding {
      * @throws IllegalArgumentException if the value is unknown
      */
     @JsonCreator
-    public static SamlBinding fromWire(String value) {
+    public static InviteStatus fromWire(String value) {
         if (value == null) {
             return null;
         }
-        for (SamlBinding candidate : values()) {
+        for (InviteStatus candidate : values()) {
             if (candidate.wire.equals(value)) {
                 return candidate;
             }
         }
-        throw new IllegalArgumentException("unknown SamlBinding value: " + value);
+        throw new IllegalArgumentException("unknown InviteStatus value: " + value);
     }
 }

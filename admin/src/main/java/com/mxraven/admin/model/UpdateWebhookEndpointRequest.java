@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import java.util.Objects;
 
 /**
- * Request body for {@code PUT /v2/tenants/{slug}/webhook-endpoints/{endpoint_id}}.
+ * Request body for {@code PUT /v1/tenants/{slug}/webhook-endpoints/{endpoint_id}}.
  *
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)

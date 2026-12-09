@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 
 /**
  * Request body for
- * <code>POST /v2/tenants/{slug}/smtp-forward-destinations</code>.
+ * <code>POST /v1/tenants/{slug}/smtp-forward-destinations</code>.
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
 public final class CreateSmtpForwardDestinationRequest {

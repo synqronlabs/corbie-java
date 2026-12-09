@@ -7,7 +7,7 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
- * Request body for <code>PUT /v2/tenants/{slug}/recipient-sets/{set_ref}</code>.
+ * Request body for <code>PUT /v1/tenants/{slug}/recipient-sets/{set_ref}</code>.
  *
  * <p>Both fields are required; null clears the stored value.
  */

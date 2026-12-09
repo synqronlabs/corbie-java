@@ -12,7 +12,7 @@ public final class MailAnalyticsMetrics {
     private final MailAnalyticsAcceptedMessages acceptedMessages;
     private final long egressTasks;
     private final long dataBytes;
-    private final long billableUnits;
+    private final long usageUnits;
     private final MailAnalyticsTerminalOutcomes terminalOutcomes;
     private final MailAnalyticsRate deliverySuccessRate;
     private final MailAnalyticsSMTPResponses smtpResponses;
@@ -34,9 +34,9 @@ public final class MailAnalyticsMetrics {
         return dataBytes;
     }
 
-    /** billable units */
-    public long billableUnits() {
-        return billableUnits;
+    /** usage units */
+    public long usageUnits() {
+        return usageUnits;
     }
 
     /** terminal outcome counts */
@@ -76,7 +76,7 @@ public final class MailAnalyticsMetrics {
         return Objects.equals(this.acceptedMessages, that.acceptedMessages)
                 && this.egressTasks == that.egressTasks
                 && this.dataBytes == that.dataBytes
-                && this.billableUnits == that.billableUnits
+                && this.usageUnits == that.usageUnits
                 && Objects.equals(this.terminalOutcomes, that.terminalOutcomes)
                 && Objects.equals(this.deliverySuccessRate, that.deliverySuccessRate)
                 && Objects.equals(this.smtpResponses, that.smtpResponses)
@@ -86,12 +86,12 @@ public final class MailAnalyticsMetrics {
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.acceptedMessages, this.egressTasks, this.dataBytes, this.billableUnits, this.terminalOutcomes, this.deliverySuccessRate, this.smtpResponses, this.feedback, this.suppressionsApplied);
+        return Objects.hash(this.acceptedMessages, this.egressTasks, this.dataBytes, this.usageUnits, this.terminalOutcomes, this.deliverySuccessRate, this.smtpResponses, this.feedback, this.suppressionsApplied);
     }
 
     @Override
     public String toString() {
-        return "MailAnalyticsMetrics[" + "acceptedMessages=" + this.acceptedMessages + ", " + "egressTasks=" + this.egressTasks + ", " + "dataBytes=" + this.dataBytes + ", " + "billableUnits=" + this.billableUnits + ", " + "terminalOutcomes=" + this.terminalOutcomes + ", " + "deliverySuccessRate=" + this.deliverySuccessRate + ", " + "smtpResponses=" + this.smtpResponses + ", " + "feedback=" + this.feedback + ", " + "suppressionsApplied=" + this.suppressionsApplied + "]";
+        return "MailAnalyticsMetrics[" + "acceptedMessages=" + this.acceptedMessages + ", " + "egressTasks=" + this.egressTasks + ", " + "dataBytes=" + this.dataBytes + ", " + "usageUnits=" + this.usageUnits + ", " + "terminalOutcomes=" + this.terminalOutcomes + ", " + "deliverySuccessRate=" + this.deliverySuccessRate + ", " + "smtpResponses=" + this.smtpResponses + ", " + "feedback=" + this.feedback + ", " + "suppressionsApplied=" + this.suppressionsApplied + "]";
     }
 
     /**
@@ -100,7 +100,7 @@ public final class MailAnalyticsMetrics {
      * @param acceptedMessages accepted message counts by channel
      * @param egressTasks number of egress tasks
      * @param dataBytes egress data bytes
-     * @param billableUnits billable units
+     * @param usageUnits usage units
      * @param terminalOutcomes terminal outcome counts
      * @param deliverySuccessRate successful-delivery rate
      * @param smtpResponses SMTP response counts
@@ -108,11 +108,11 @@ public final class MailAnalyticsMetrics {
      * @param suppressionsApplied suppressions applied
      */
     @JsonCreator
-    public MailAnalyticsMetrics(MailAnalyticsAcceptedMessages acceptedMessages, long egressTasks, long dataBytes, long billableUnits, MailAnalyticsTerminalOutcomes terminalOutcomes, MailAnalyticsRate deliverySuccessRate, MailAnalyticsSMTPResponses smtpResponses, MailAnalyticsFeedback feedback, long suppressionsApplied) {
+    public MailAnalyticsMetrics(MailAnalyticsAcceptedMessages acceptedMessages, long egressTasks, long dataBytes, long usageUnits, MailAnalyticsTerminalOutcomes terminalOutcomes, MailAnalyticsRate deliverySuccessRate, MailAnalyticsSMTPResponses smtpResponses, MailAnalyticsFeedback feedback, long suppressionsApplied) {
         this.acceptedMessages = acceptedMessages;
         this.egressTasks = egressTasks;
         this.dataBytes = dataBytes;
-        this.billableUnits = billableUnits;
+        this.usageUnits = usageUnits;
         this.terminalOutcomes = terminalOutcomes;
         this.deliverySuccessRate = deliverySuccessRate;
         this.smtpResponses = smtpResponses;

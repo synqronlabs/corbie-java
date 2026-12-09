@@ -5,32 +5,31 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import java.util.Objects;
 
 /**
- * Wire representation of a submission-listener API key without secret material.
- * Prefer the {@link APIKey} entity.
+ * A listener credential without secret material.
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
-public final class APIKeyData {
+public final class ListenerCredentialData {
     private final String id;
     private final String tenantId;
     private final String listenerId;
     private final String username;
 
-    /** API key identifier */
+    /** the credential identifier */
     public String id() {
         return id;
     }
 
-    /** owning tenant identifier */
+    /** the owning tenant identifier */
     public String tenantId() {
         return tenantId;
     }
 
-    /** listener the key is scoped to */
+    /** the owning listener identifier */
     public String listenerId() {
         return listenerId;
     }
 
-    /** submission username associated with the key */
+    /** the credential username */
     public String username() {
         return username;
     }
@@ -43,7 +42,7 @@ public final class APIKeyData {
         if (o == null || getClass() != o.getClass()) {
             return false;
         }
-        APIKeyData that = (APIKeyData) o;
+        ListenerCredentialData that = (ListenerCredentialData) o;
         return Objects.equals(this.id, that.id)
                 && Objects.equals(this.tenantId, that.tenantId)
                 && Objects.equals(this.listenerId, that.listenerId)
@@ -57,19 +56,19 @@ public final class APIKeyData {
 
     @Override
     public String toString() {
-        return "APIKeyData[" + "id=" + this.id + ", " + "tenantId=" + this.tenantId + ", " + "listenerId=" + this.listenerId + ", " + "username=" + this.username + "]";
+        return "ListenerCredentialData[" + "id=" + this.id + ", " + "tenantId=" + this.tenantId + ", " + "listenerId=" + this.listenerId + ", " + "username=" + this.username + "]";
     }
 
     /**
-     * Creates a new APIKeyData.
+     * Creates a new ListenerCredentialData.
      *
-     * @param id API key identifier
-     * @param tenantId owning tenant identifier
-     * @param listenerId listener the key is scoped to
-     * @param username submission username associated with the key
+     * @param id the credential identifier
+     * @param tenantId the owning tenant identifier
+     * @param listenerId the owning listener identifier
+     * @param username the credential username
      */
     @JsonCreator
-    public APIKeyData(String id, String tenantId, String listenerId, String username) {
+    public ListenerCredentialData(String id, String tenantId, String listenerId, String username) {
         this.id = id;
         this.tenantId = tenantId;
         this.listenerId = listenerId;

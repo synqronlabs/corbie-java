@@ -2,14 +2,16 @@ package com.mxraven.admin;
 
 import com.mxraven.admin.internal.Java8;
 
+import com.mxraven.admin.client.APITokensClient;
 import com.mxraven.admin.client.AutoReplyTemplatesClient;
 import com.mxraven.admin.client.ConnectedAppsClient;
+import com.mxraven.admin.client.DeliverabilityClient;
 import com.mxraven.admin.client.DomainsClient;
 import com.mxraven.admin.client.GovernanceClient;
-import com.mxraven.admin.client.IdentityProvidersClient;
 import com.mxraven.admin.client.InboundRoutesClient;
 import com.mxraven.admin.client.ListenersClient;
 import com.mxraven.admin.client.MailAnalyticsClient;
+import com.mxraven.admin.client.MembersClient;
 import com.mxraven.admin.client.MtaRateLimitsClient;
 import com.mxraven.admin.client.QuotasClient;
 import com.mxraven.admin.client.RecipientSetsClient;
@@ -35,8 +37,6 @@ import java.nio.charset.StandardCharsets;
  *     System.out.println(domain.domainName() + " " + domain.status());
  * }
  * </pre>
- *
- * <p>The public {@code auth()} family stays on {@link AdminClient}.
  */
 public final class Workspace {
     private final AdminClient client;
@@ -57,13 +57,40 @@ public final class Workspace {
     }
 
     /**
-     * Fetch this workspace's identity and provisioning state.
+     * Fetch this workspace's lifecycle state and holds.
      *
      * @return the tenant record
      * @throws IOException if the request fails or is interrupted
      */
     public Tenant tenant() throws IOException {
         return client.get("/tenants/" + encode(tenantSlug)).as(Tenant.class);
+    }
+
+    /**
+     * Accesses the member and invite resource family.
+     *
+     * @return a client for member and invite operations in this workspace
+     */
+    public MembersClient members() {
+        return new MembersClient(client, tenantSlug);
+    }
+
+    /**
+     * Accesses the API-token resource family.
+     *
+     * @return a client for API-token operations in this workspace
+     */
+    public APITokensClient apiTokens() {
+        return new APITokensClient(client, tenantSlug);
+    }
+
+    /**
+     * Accesses the deliverability resource family.
+     *
+     * @return a client for deliverability operations in this workspace
+     */
+    public DeliverabilityClient deliverability() {
+        return new DeliverabilityClient(client, tenantSlug);
     }
 
     /**
@@ -163,15 +190,6 @@ public final class Workspace {
      */
     public ConnectedAppsClient connectedApps() {
         return new ConnectedAppsClient(client, tenantSlug);
-    }
-
-    /**
-     * Accesses the identity-provider resource family.
-     *
-     * @return a client for identity-provider operations in this workspace
-     */
-    public IdentityProvidersClient identityProviders() {
-        return new IdentityProvidersClient(client, tenantSlug);
     }
 
     /**

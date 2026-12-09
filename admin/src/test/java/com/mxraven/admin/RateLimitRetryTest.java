@@ -44,7 +44,7 @@ class RateLimitRetryTest {
 
     private static void handle(HttpExchange exchange) throws IOException {
         String path = exchange.getRequestURI().getPath();
-        String route = path.startsWith("/v2") ? path.substring(3) : path;
+        String route = path.startsWith("/v1") ? path.substring(3) : path;
         int call = CALLS.computeIfAbsent(route, key -> new AtomicInteger()).incrementAndGet();
         switch (route) {
             case "/limited-once":

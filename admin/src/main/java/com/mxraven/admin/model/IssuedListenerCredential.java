@@ -5,40 +5,37 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import java.util.Objects;
 
 /**
- * An API key together with its one-time plaintext secret.
- *
- * <p>{@code secret} is returned exactly once by the create operation and cannot
- * be retrieved again. Do not blindly retry an uncertain create response.
+ * A listener credential returned by creation, including its one-time secret.
  */
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
-public final class IssuedAPIKey {
+public final class IssuedListenerCredential {
     private final String id;
     private final String tenantId;
     private final String listenerId;
     private final String username;
     private final String secret;
 
-    /** unique API key identifier */
+    /** the credential identifier */
     public String id() {
         return id;
     }
 
-    /** identifier of the owning tenant */
+    /** the owning tenant identifier */
     public String tenantId() {
         return tenantId;
     }
 
-    /** identifier of the listener the key authenticates to */
+    /** the owning listener identifier */
     public String listenerId() {
         return listenerId;
     }
 
-    /** SMTP username associated with the key */
+    /** the credential username */
     public String username() {
         return username;
     }
 
-    /** one-time plaintext secret, returned only by the create operation */
+    /** the one-time plaintext secret */
     public String secret() {
         return secret;
     }
@@ -51,7 +48,7 @@ public final class IssuedAPIKey {
         if (o == null || getClass() != o.getClass()) {
             return false;
         }
-        IssuedAPIKey that = (IssuedAPIKey) o;
+        IssuedListenerCredential that = (IssuedListenerCredential) o;
         return Objects.equals(this.id, that.id)
                 && Objects.equals(this.tenantId, that.tenantId)
                 && Objects.equals(this.listenerId, that.listenerId)
@@ -66,20 +63,20 @@ public final class IssuedAPIKey {
 
     @Override
     public String toString() {
-        return "IssuedAPIKey[" + "id=" + this.id + ", " + "tenantId=" + this.tenantId + ", " + "listenerId=" + this.listenerId + ", " + "username=" + this.username + ", " + "secret=" + this.secret + "]";
+        return "IssuedListenerCredential[" + "id=" + this.id + ", " + "tenantId=" + this.tenantId + ", " + "listenerId=" + this.listenerId + ", " + "username=" + this.username + ", " + "secret=" + this.secret + "]";
     }
 
     /**
-     * Creates a new IssuedAPIKey.
+     * Creates a new IssuedListenerCredential.
      *
-     * @param id unique API key identifier
-     * @param tenantId identifier of the owning tenant
-     * @param listenerId identifier of the listener the key authenticates to
-     * @param username SMTP username associated with the key
-     * @param secret one-time plaintext secret, returned only by the create operation
+     * @param id the credential identifier
+     * @param tenantId the owning tenant identifier
+     * @param listenerId the owning listener identifier
+     * @param username the credential username
+     * @param secret the one-time plaintext secret
      */
     @JsonCreator
-    public IssuedAPIKey(String id, String tenantId, String listenerId, String username, String secret) {
+    public IssuedListenerCredential(String id, String tenantId, String listenerId, String username, String secret) {
         this.id = id;
         this.tenantId = tenantId;
         this.listenerId = listenerId;

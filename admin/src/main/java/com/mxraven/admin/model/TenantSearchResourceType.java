@@ -3,29 +3,27 @@ package com.mxraven.admin.model;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-/** Resource types addressable by tenant resource search. */
+/** Resource type returned by a tenant resource search. */
 public enum TenantSearchResourceType {
-    /** A tenant domain. */
+    /** A sending domain. */
     DOMAIN("domain"),
     /** An inbound route. */
     INBOUND_ROUTE("inbound_route"),
     /** A listener. */
     LISTENER("listener"),
-    /** An API key. */
-    API_KEY("api_key"),
+    /** A listener credential. */
+    LISTENER_CREDENTIAL("listener_credential"),
     /** An SMTP relay. */
     SMTP_RELAY("smtp_relay"),
     /** A storage integration. */
     STORAGE_INTEGRATION("storage_integration"),
     /** A webhook endpoint. */
     WEBHOOK_ENDPOINT("webhook_endpoint"),
-    /** An identity provider. */
-    IDENTITY_PROVIDER("identity_provider"),
     /** An auto-reply template. */
     AUTO_REPLY_TEMPLATE("auto_reply_template"),
     /** A recipient set. */
     RECIPIENT_SET("recipient_set"),
-    /** A suppression entry. */
+    /** A tenant suppression. */
     SUPPRESSION("suppression");
 
     private final String wire;
@@ -35,7 +33,7 @@ public enum TenantSearchResourceType {
     }
 
     /**
-     * The {@code snake_case} value used on the wire.
+     * The wire value.
      *
      * @return the wire value
      */

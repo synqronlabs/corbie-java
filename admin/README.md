@@ -225,7 +225,7 @@ exposes every tenant-scoped collection.
 | `Workspace` | `inboundRoutes()` | `InboundRoutesClient` | Recipient-domain routing to MTA listeners |
 | `Workspace` | `smtpRelays()` | `SmtpRelaysClient` | Tenant SMTP relay integrations |
 | `Workspace` | `storageIntegrations()` | `StorageIntegrationsClient` | Tenant object-storage integrations |
-| `Workspace` | `webhookEndpoints()` | `WebhookEndpointsClient` | Webhook endpoints, signing secrets, and stored credentials for `mx.http` |
+| `Workspace` | `webhookEndpoints()` | `WebhookEndpointsClient` | Webhook endpoints, signing secrets, and stored credentials for `corbie.http` |
 | `Workspace` | `connectedApps()` | `ConnectedAppsClient` | Connected-application installations |
 | `Workspace` | `deliverability()` | `DeliverabilityClient` | Workspace reputation state |
 | `Workspace` | `quotas()` | `QuotasClient` | Effective tenant quotas and usage |
@@ -564,10 +564,11 @@ Operations: `reload()`, `rename(String)`,
 Children: `routingScripts()`, `credentials()`, `sendingDomainPolicy()`, `mtaRateLimit()`.
 
 A new listener has no routing script and uses the listener-type default:
-submission listeners deliver through the shared pool, and MTA listeners drop
-after acceptance. The listener record reports the published revision in
-`activeScriptRevisionId()` and whether the script may read the message body in
-`scriptBodyAccess()`.
+submission listeners deliver through the workspace's leased pool for the
+listener's stream type when one is available, otherwise a shared pool; MTA
+listeners drop after acceptance. The listener record reports the published
+revision in `activeScriptRevisionId()` and whether the script may read the
+message body in `scriptBodyAccess()`.
 
 ```java
 Listener listener = ws.listeners().create(l -> l
@@ -618,11 +619,11 @@ Drafts are saved even when they do not compile, so work is never lost. Inspect
 
 ```java
 ScriptRevision revision = listener.routingScripts().createRevision("""
-        function handle(mail, mx)
-          if mail.auth.dmarc.result == "fail" then
-            return mx.reject(550, "5.7.1", "DMARC policy")
+        function handle(mail, corbie)
+          if mail.auth.dmarc.status == "fail" then
+            return corbie.reject{ code = 550, enhanced = "5.7.1", text = "DMARC policy" }
           end
-          return mx.deliver_shared()
+          return corbie.deliver:shared()
         end""");
 
 if (!revision.publishable()) {
@@ -642,11 +643,9 @@ listener.routingScripts().publish(revision.revision());
 again. The published revision becomes superseded and history is kept, so
 `rollback(revision)` can restore it.
 
-The former routing-rule family and the listener default-terminal-action endpoint
-were removed. Publish a script instead. Webhook endpoint *deliveries* are also
-gone: accepted messages, delivery attempts, and sampled routing-script faults arrive on the client notification
-stream in the `mail` module. Webhook endpoints remain as the destinations a
-script names in `mx.http`.
+Webhook endpoints are the destinations a script names in `corbie.http`.
+Accepted messages, delivery attempts, and sampled routing-script faults arrive
+on the client notification stream in the `mail` module.
 
 ### Listener credentials - `listener.credentials()`
 
@@ -888,21 +887,21 @@ Operations: `reload()`, `update(Consumer<UpdateWebhookEndpointRequest.Builder>)`
 `delete()`.
 `IssuedWebhookEndpoint` carries the one-time `signingSecret()`.
 
-Webhook endpoints are the destinations a routing script calls with `mx.http`.
-Delivery history was removed; accepted messages, delivery attempts, and sampled
-script faults arrive on the client notification stream in the `mail` module.
+Webhook endpoints are the destinations a routing script calls with
+`corbie.http`. Accepted messages, delivery attempts, and sampled script faults
+arrive on the client notification stream in the `mail` module.
 
 `setCredential(...)` stores a write-only credential and header name for a
 third-party API that authenticates with a key instead of verifying Corbie's
-signature. While a credential is set, `mx.http` calls carry that header and no
-`X-Corbie-*` signature headers. `credentialHeader()` reports the configured
+signature. While a credential is set, `corbie.http` calls carry that header and
+no `X-Corbie-*` signature headers. `credentialHeader()` reports the configured
 header, never the value. `deleteCredential()` makes calls signed again.
 
 ```java
 IssuedWebhookEndpoint endpoint = ws.webhookEndpoints().create(w -> w
         .displayName("Risk checks")
         .targetUrl("https://example.com/corbie/risk-check"));
-System.out.println(endpoint.signingSecret());   // store now; verify calls with mail/webhook
+System.out.println(endpoint.signingSecret());   // store now; verify calls with sh.corbie.mail.webhook
 
 // For a third-party API that uses its own key instead of Corbie signatures:
 endpoint.setCredential(SetWebhookEndpointCredentialRequest.of("X-API-Key", "sk-123"));

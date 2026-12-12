@@ -26,7 +26,7 @@ What it covers:
 - **Message building** — a fluent builder producing `multipart/alternative` and
   `multipart/mixed`, transfer encodings, and RFC 2047 header encoding.
 - **MIME parsing** — a part tree plus a convenience `ParsedEmail` view.
-- **Signed endpoint calls** — HMAC verification for routing-script `mx.http`
+- **Signed endpoint calls** — HMAC verification for routing-script `corbie.http`
   calls. The script decides the body, so you verify and then decode your schema.
 - **Client notifications** — a NATS JetStream consumer for the per-listener
   accepted-message, delivery-attempt, and fault events, with automatic acknowledgement
@@ -203,8 +203,9 @@ NotificationCallbacks callbacks = new NotificationCallbacks() {
 };
 ```
 
-A routing script that calls your own service with `mx.http` is verified with
-`mail/webhook`; see [Signed endpoint calls](#signed-endpoint-calls).
+A routing script that calls your own service with `corbie.http` is verified
+with the webhook verifier; see
+[Signed endpoint calls](#signed-endpoint-calls).
 
 ---
 
@@ -572,11 +573,10 @@ available too.
 
 ## Signed endpoint calls
 
-Routing scripts call tenant-registered endpoints with `mx.http`, and Corbie
-signs every call with the endpoint's HMAC-SHA256 key. The signature scheme is
-the one Corbie used for webhook deliveries, so this package is still published
-as `mail/webhook`. The script decides the request body, so this package verifies
-the signature and stops there: decode the schema your endpoint defines.
+Routing scripts call tenant-registered endpoints with `corbie.http`, and Corbie
+signs every call with the endpoint's HMAC-SHA256 key. The script decides the
+request body, so this package verifies the signature and stops there: decode the
+schema your endpoint defines.
 
 ### Verifying a call
 
@@ -623,15 +623,16 @@ authorization decision.
 ### Stored credentials
 
 An endpoint can instead store a write-only credential for a third-party API that
-authenticates with its own key. While a credential is set, `mx.http` calls carry
-that header and the script's headers, but no signature and no
+authenticates with its own key. While a credential is set, `corbie.http` calls
+carry that header and the script's headers, but no signature and no
 `X-Corbie-*` signing headers. This package cannot verify those calls; validate
 the credential with your own authentication middleware. Configure and remove it
 with the `admin` module's `WebhookEndpoint.setCredential(...)` and
 `deleteCredential()`.
 
-Webhook deliveries no longer exist. Accepted messages, delivery attempts, and
-sampled routing-script faults arrive on the client notification stream below.
+An endpoint only receives the `corbie.http` calls a routing script makes.
+Accepted messages, delivery attempts, and sampled routing-script faults arrive
+on the client notification stream below.
 
 ---
 
@@ -639,9 +640,8 @@ sampled routing-script faults arrive on the client notification stream below.
 
 Enable notifications for a listener with the administrative API, then consume
 that listener's accepted-message, delivery-attempt, and sampled fault events
-over NATS. The client authenticates with the same API key used for SMTP
-submission and manages the WebSocket transport, acknowledgement, and
-redelivery.
+over NATS. The client authenticates with the listener's credential and manages
+the WebSocket transport, acknowledgement, and redelivery.
 
 ```java
 import sh.corbie.mail.notify.AcceptedMessage;
@@ -684,7 +684,7 @@ client.consume(new NotificationCallbacks() {
 | Member | Description |
 | --- | --- |
 | `.url(String)` | Overrides the notification tier URL. Defaults to `wss://nats.corbie.sh`; a missing port defaults to 443 for `wss://` and 80 for `ws://`. |
-| `.username(String)` / `.secret(String)` | The listener API key prefix and secret, the same values used for SMTP submission. |
+| `.username(String)` / `.secret(String)` | The listener credential's username and secret. |
 | `.listener(String)` | Required listener ID; derives the durable consumer name and inbox prefix. |
 | `.consumer(String)` | Overrides the durable consumer name. Defaults to `notify-<listener>`. |
 | `.connectTimeout(Duration)` | Deadline for establishing the connection. Default 10s. |
@@ -745,8 +745,9 @@ try (NotificationIterator iterator = client.events()) {
 
 The stream keeps events for 24 hours from creation regardless of
 acknowledgement. A client that is offline longer than the retention window
-cannot recover the gap. Connections that share one API key share one consumer,
-so events are distributed between them rather than duplicated to each.
+cannot recover the gap. Connections that share one listener credential share
+one consumer, so events are distributed between them rather than duplicated to
+each.
 
 ---
 
@@ -763,7 +764,7 @@ import sh.corbie.mail.feedback.FeedbackClient;
 import sh.corbie.mail.feedback.LearningResult;
 
 FeedbackClient feedback = FeedbackClient.builder()
-        .credentials("crb_tx_ab12cd34ef56", apiKeySecret)   // submission API key
+        .credentials("crb_tx_ab12cd34ef56", credentialSecret)   // submission credential
         .build();
 
 LearningResult result = feedback.learnSpam(rawMessage);
@@ -777,7 +778,7 @@ feedback.unsubscribe(token);   // unauthenticated RFC 8058 one-click
 | Member | Description |
 | --- | --- |
 | `.baseUrl(String)` | Overrides the feedback service base URL. Defaults to `https://api.corbie.sh`; feedback is served under `/v1/feedback`. |
-| `.credentials(username, secret)` | Submission API key used by the learning methods. |
+| `.credentials(username, secret)` | Submission credential used by the learning methods. |
 | `.httpClient(HttpClient)` | Custom client. |
 | `.requestTimeout(Duration)` | Per-request timeout. Default 30s. |
 | `.maxRequestBytes(long)` | Cap on bytes read from a raw-message `InputStream`. Default 64 MiB. |
@@ -830,7 +831,7 @@ qualify one of them when both are in scope.
 - `sh.corbie.mail.mime` — `MimeParser`, `MimePart`, `ParsedEmail`, `Attachment`,
   `MimeWriter`, `MimeType`, `ContentTransferEncoding`.
 - `sh.corbie.mail.webhook` — `WebhookVerifier` and the verification
-  exceptions for signed `mx.http` endpoint calls.
+  exceptions for signed `corbie.http` endpoint calls.
 - `sh.corbie.mail.feedback` — `FeedbackClient`, `Disposition`, `LearningResult`,
   `FeedbackException`.
 - `sh.corbie.mail.notify` — `NotificationClient`, `NotificationClientOptions`,
@@ -867,7 +868,7 @@ them with `./gradlew :mail:compileExamplesJava` and run one with
 | `EnvelopeParametersExample` | DSN, ORCPT, DELIVERBY, BODY. |
 | `OAuthAndProxyExample` | `XOAUTH2` and SOCKS proxy configuration. |
 | `ParseMimeExample` | Parsing a raw MIME message. |
-| `VerifyEndpointCallExample` | Verifying a signed `mx.http` endpoint call. |
+| `VerifyEndpointCallExample` | Verifying a signed `corbie.http` endpoint call. |
 | `NotificationsExample` | Consuming client notification events over NATS. |
 | `FeedbackExample` / `FeedbackAsyncExample` | Feedback learning, sync and async. |
 

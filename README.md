@@ -1,21 +1,20 @@
 # Corbie Java SDK
 
-[![Maven Central](https://img.shields.io/maven-central/v/sh.corbie/mail?label=Maven%20Central&style=for-the-badge)](https://central.sonatype.com/artifact/sh.corbie/mail)
-[![JitPack](https://img.shields.io/jitpack/v/github/synqronlabs/corbie-java?color=blue&logo=jitpack&style=for-the-badge)](https://jitpack.io/#synqronlabs/corbie-java)
-[![JavaDoc](https://img.shields.io/badge/docs-synqronlabs.github.io/corbie-java-blue?style=for-the-badge&logo=readthedocs)](https://synqronlabs.github.io/corbie-java/)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue?style=for-the-badge)](./LICENSE)
-![Java](https://img.shields.io/badge/Java-17%2B-orange?style=for-the-badge)
-![Maintenance](https://img.shields.io/maintenance/yes/2026?logo=github&style=for-the-badge)
-[![Repo size](https://img.shields.io/github/repo-size/synqronlabs/corbie-java?style=for-the-badge)](https://github.com/synqronlabs/corbie-java)
+[![MAVEN CENTRAL](https://img.shields.io/maven-central/v/sh.corbie/mail?label=MAVEN%20CENTRAL&color=007ec6&style=for-the-badge)](https://central.sonatype.com/artifact/sh.corbie/mail)
+[![JITPACK](https://img.shields.io/badge/JITPACK-jitpack.io-007ec6?style=for-the-badge)](https://jitpack.io/#synqronlabs/corbie-java)
+[![DOCS](https://img.shields.io/badge/DOCS-API%20REFERENCE-007ec6?style=for-the-badge)](https://synqronlabs.github.io/corbie-java/)
+[![LICENSE](https://img.shields.io/badge/LICENSE-APACHE%202.0-007ec6?style=for-the-badge)](./LICENSE)
+[![JAVA](https://img.shields.io/badge/JAVA-17%2B-fe7d37?style=for-the-badge)](https://adoptium.net)
 
 The official Java client for the [Corbie](https://corbie.sh) email platform.
 It has two modules:
 
-- **`mail`**: send mail over SMTP, build and parse MIME messages, receive signed
-  accepted-message notifications, signed routing-script endpoint calls, and
-  submit feedback.
+- **`mail`**: send mail over SMTP, build and parse MIME messages, receive
+  accepted-message notifications, verify signed routing-script endpoint calls,
+  and submit feedback.
 - **`admin`**: drive the control-plane REST API: domains, listeners, routing
-  rules, suppressions, recipient sets, analytics, and the rest of your workspace.
+  scripts, suppressions, recipient sets, analytics, and the rest of your
+  workspace.
 
 ## Documentation
 
@@ -27,9 +26,10 @@ It has two modules:
 | `mail` guide | [`mail/README.md`](mail/README.md) |
 | `admin` guide | [`admin/README.md`](admin/README.md) |
 
-Both modules on this `main` branch target **Java 17+**. The only runtime
-dependency they bring in is Jackson (notification/endpoint/feedback and REST
-JSON); SMTP and MIME use just the JDK.
+Both modules on this `main` branch target **Java 17+**. The `mail` module
+depends on Jackson (notification, endpoint, and feedback JSON) and the official
+NATS client `io.nats:jnats` (client notifications); the `admin` module depends on
+Jackson only. SMTP and MIME use just the JDK.
 
 > **Java 8+?** Use the [`jdk8` branch](https://github.com/synqronlabs/corbie-java/tree/jdk8).
 > It builds on a JDK 8 toolchain and publishes the `-jdk8` artifacts
@@ -178,7 +178,8 @@ consume its accepted-message, delivery-attempt, and fault events over NATS. See
 [`mail/README.md` → Client notifications](mail/README.md#client-notifications).
 
 The `mail` guide covers the rest: implicit TLS, raw RFC 5322 sends, DSN/extension
-parameters, MIME parsing, signed `mx.http` endpoint verification, and feedback.
+parameters, MIME parsing, signed `corbie.http` endpoint verification, and
+feedback.
 See [`mail/README.md`](mail/README.md).
 
 ## Quick start: receive mail (notifications)
@@ -198,8 +199,8 @@ import sh.corbie.mail.notify.NotificationClientOptions;
 
 try (NotificationClient client = NotificationClient.connect(
         NotificationClientOptions.builder()
-                .username(apiKeyPrefix)
-                .secret(apiKeySecret)
+                .username(credentialUsername)
+                .secret(credentialSecret)
                 .listener(listenerId)
                 .build())) {
     client.consume(new NotificationCallbacks() {
@@ -217,8 +218,9 @@ try (NotificationClient client = NotificationClient.connect(
 }
 ```
 
-A routing script that calls your own service with `mx.http` signs the request;
-verify it with `mail/webhook` and then decode the payload your endpoint defines.
+A routing script that calls your own service with `corbie.http` signs the
+request; verify it with the `mail` module's webhook verifier and then decode the
+payload your endpoint defines.
 For a third-party API that authenticates with its own key, store a write-only
 endpoint credential with the `admin` module instead; those calls carry the
 credential header and no Corbie signature. See
@@ -272,9 +274,10 @@ public class ManageWorkspace {
 ```
 
 `AdminClient` is `AutoCloseable`. Listeners expose child clients for routing
-rules, listener credentials, sending-domain policy, and MTA rate limits. For authentication,
-pagination, typed filters, error handling, and every other resource family, see
-[`admin/README.md`](admin/README.md). For sending and receiving mail, see
+scripts, listener credentials, sending-domain policy, and MTA rate limits. For
+authentication, pagination, typed filters, error handling, and every other
+resource family, see [`admin/README.md`](admin/README.md). For sending and
+receiving mail, see
 [`mail/README.md`](mail/README.md).
 
 ## Building from source

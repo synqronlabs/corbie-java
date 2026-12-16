@@ -1,7 +1,7 @@
 package sh.corbie.admin.model;
 
 /**
- * The audit record of one {@code mx.http} call. Response bodies are never kept.
+ * The audit record of one {@code corbie.http} call. Response bodies are never kept.
  *
  * @param endpoint endpoint reference the script named
  * @param status HTTP response status, or zero when no response was received

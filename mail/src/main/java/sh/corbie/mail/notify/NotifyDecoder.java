@@ -13,9 +13,31 @@ import java.io.IOException;
  * carries a {@code channel}, and an accepted event carries a
  * {@code routing_decision}.
  */
-final class NotifyDecoder {
+public final class NotifyDecoder {
 
     private NotifyDecoder() {
+    }
+
+    /**
+     * Decodes one notification body from an explicit event kind and the raw
+     * JSON body.
+     *
+     * <p>This is the decoder used for webhook subscription deliveries, where
+     * the event kind arrives in the {@code X-Corbie-Event} header. When
+     * {@code kind} is empty or not recognized, the body is probed for its
+     * shape: an attempt carries a {@code channel}, an accepted event carries a
+     * {@code routing_decision}, and a fault event carries a {@code fault}.
+     *
+     * @param kind the event type ({@code accepted}, {@code attempt}, or {@code fault})
+     * @param body the JSON body
+     * @return the decoded notification
+     * @throws NotificationDecodeException when the body is not valid JSON, has
+     *                                     a field of the wrong type, or cannot
+     *                                     be identified
+     */
+    public static NotificationEvent decodeEvent(String kind, byte[] body) {
+        String safeKind = kind == null ? "" : kind.trim();
+        return decodeKind(safeKind, safeKind, body);
     }
 
     /**
@@ -30,39 +52,42 @@ final class NotifyDecoder {
      */
     static NotificationEvent decode(String subject, byte[] body) {
         String safeSubject = subject == null ? "" : subject;
+        return decodeKind(subjectKind(safeSubject), safeSubject, body);
+    }
+
+    private static NotificationEvent decodeKind(String kind, String subject, byte[] body) {
         JsonNode payload;
         try {
             payload = NotifyJson.MAPPER.readTree(body == null ? new byte[0] : body);
         } catch (IOException e) {
-            throw new NotificationDecodeException(safeSubject, e);
+            throw new NotificationDecodeException(subject, e);
         }
         if (payload == null || !payload.isObject()) {
-            throw new NotificationDecodeException(safeSubject, "body is not a JSON object");
+            throw new NotificationDecodeException(subject, "body is not a JSON object");
         }
 
-        String kind = subjectKind(safeSubject);
         if (NotificationKind.ACCEPTED.wire().equals(kind)) {
-            return decodeAccepted(payload, safeSubject);
+            return decodeAccepted(payload, subject);
         }
         if (NotificationKind.ATTEMPT.wire().equals(kind)) {
-            return decodeAttempt(payload, safeSubject);
+            return decodeAttempt(payload, subject);
         }
         if (NotificationKind.FAULT.wire().equals(kind)) {
-            return decodeFault(payload, safeSubject);
+            return decodeFault(payload, subject);
         }
 
         if (isTextual(payload.get("channel"))) {
-            return decodeAttempt(payload, safeSubject);
+            return decodeAttempt(payload, subject);
         }
         JsonNode routingDecision = payload.get("routing_decision");
         if (routingDecision != null && !routingDecision.isNull()) {
-            return decodeAccepted(payload, safeSubject);
+            return decodeAccepted(payload, subject);
         }
         JsonNode fault = payload.get("fault");
         if (fault != null && !fault.isNull()) {
-            return decodeFault(payload, safeSubject);
+            return decodeFault(payload, subject);
         }
-        throw new NotificationDecodeException(safeSubject, "unrecognized notification body");
+        throw new NotificationDecodeException(subject, "unrecognized notification body");
     }
 
     /** Returns the final subject token, which is the event kind. */

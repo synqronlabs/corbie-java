@@ -10,7 +10,7 @@ import java.util.List;
  * @param forward SMTP forward-destination references
  * @param relay SMTP relay references
  * @param storage storage-integration references
- * @param endpoint webhook-endpoint references used by {@code mx.http}
+ * @param endpoint webhook-endpoint references used by {@code corbie.http}
  * @param template auto-reply-template references
  * @param pool dedicated IP pool references
  * @param sets recipient-set names

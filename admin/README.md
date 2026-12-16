@@ -4,14 +4,15 @@ The `admin` module is the Java client for the Corbie **control-plane REST API**.
 manages a workspace end to end: members and invites, API tokens, domains,
 listeners, per-listener routing scripts, connected applications, listener
 credentials, suppressions, recipient sets, auto-reply templates, forwarding
-destinations, inbound routes, relays, storage integrations, webhook endpoints,
-deliverability, quotas, rate limits, governance, and mail analytics.
+destinations, inbound routes, relays, storage integrations, webhook endpoints
+and subscriptions, deliverability, quotas, rate limits, governance, and mail
+analytics.
 
 It mirrors the same `/v1` surface the customer dashboard uses, with typed
 request/response models and a small dependency footprint (Jackson only).
 
 - Group / artifact: `sh.corbie` / `admin`
-- Current version: `4.0.0`
+- Current version: `5.0.0`
 - JavaDoc: https://synqronlabs.github.io/corbie-java/admin/
 - Requirements: **Java 17+** (this `main` branch). For Java 8+, use the
   [`jdk8` branch](https://github.com/synqronlabs/corbie-java/tree/jdk8) and the
@@ -37,7 +38,7 @@ repositories {
 }
 
 dependencies {
-    implementation("sh.corbie:admin:4.0.0")
+    implementation("sh.corbie:admin:5.0.0")
 }
 ```
 
@@ -47,7 +48,7 @@ dependencies {
 <dependency>
     <groupId>sh.corbie</groupId>
     <artifactId>admin</artifactId>
-    <version>4.0.0</version>
+    <version>5.0.0</version>
 </dependency>
 ```
 
@@ -62,7 +63,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.synqronlabs.corbie-java:admin:4.0.0")
+    implementation("com.github.synqronlabs.corbie-java:admin:5.0.0")
     // Latest main build:  ...:admin:main-SNAPSHOT
     // Or pin a commit:    ...:admin:<commit-sha>
 }
@@ -226,6 +227,7 @@ exposes every tenant-scoped collection.
 | `Workspace` | `smtpRelays()` | `SmtpRelaysClient` | Tenant SMTP relay integrations |
 | `Workspace` | `storageIntegrations()` | `StorageIntegrationsClient` | Tenant object-storage integrations |
 | `Workspace` | `webhookEndpoints()` | `WebhookEndpointsClient` | Webhook endpoints, signing secrets, and stored credentials for `corbie.http` |
+| `Workspace` | `webhookSubscriptions()` | `WebhookSubscriptionsClient` | Listener webhook subscriptions (workspace-level; also `listener.webhookSubscriptions()`) |
 | `Workspace` | `connectedApps()` | `ConnectedAppsClient` | Connected-application installations |
 | `Workspace` | `deliverability()` | `DeliverabilityClient` | Workspace reputation state |
 | `Workspace` | `quotas()` | `QuotasClient` | Effective tenant quotas and usage |
@@ -430,7 +432,9 @@ Every exception carries `status()`, `code()` (stable, branch on this), `title()`
 - Some request fields are required but nullable (for example
   `ReplaceDomainRequest.dmarcReportAddress`, suppression reasons, and
   `UpdateAutoReplyTemplateRequest.textBody`/`htmlBody`). Passing `null` sends an
-  explicit `null` to clear the stored value.
+  explicit `null` to clear the stored value. `ReplaceDomainRequest` also requires
+  `sendingEnabled`: switching sending off requires a `null` DMARC report address,
+  and keeping sending on requires sending the current value.
 - Create-only secrets are returned once and never on reads:
   `IssuedListenerCredential.secret()`, `IssuedAPIToken.token()`, and
   `IssuedWebhookEndpoint.signingSecret()`. Store them
@@ -518,11 +522,23 @@ ws.apiTokens().revoke(issued.apiToken().id());
 `pageSize(int)`, `pageToken(String)`, `list()`.
 
 `Domain` data: `id()`, `tenantId()`, `domainName()`, `verificationToken()`,
-`sendingEnabled()`, `dkimActiveSelector()`, `spfVerified()`, `dkimVerified()`,
+`sendingEnabled()`, `dkimActiveSelector()`, `dkimRotatedAt()`,
+`dkimRotationRequestedAt()`, `spfVerified()`, `dkimVerified()`,
 `dmarcVerified()`, `dmarcReportAddress()`, `dnsLastCheckedAt()`, `status()`,
 `requiredCustomerRecords()`.
 Operations: `reload()`, `replace(String dmarcReportAddress)`,
+`replace(String dmarcReportAddress, boolean sendingEnabled)`,
+`replace(ReplaceDomainRequest)` / `replace(Consumer<ReplaceDomainRequest.Builder>)`,
+`rotateDkimKey()` (also on `ws.domains().rotateDkimKey(domainId)`),
 `listenerGrants()` (returns `Paged<DomainListenerGrant>`), `delete()`.
+
+`replace` replaces the nullable DMARC report address and whether outbound
+sending is enabled. Switching sending off keeps the domain, its inbound route,
+and its sending-domain-policy grants while queueing removal of the platform's
+sending records and DKIM keys; switching it on again generates new DKIM keys and
+publishes the records as creation does. `rotateDkimKey()` starts a rotation
+ahead of the scheduled one and is refused unless the domain is verified, has no
+rotation in progress, and last rotated at least 7 days ago.
 
 ```java
 Domain d = ws.domains().create("example.com", "dmarc@example.com");
@@ -530,8 +546,12 @@ for (DnsInstructionRecord rec : d.requiredCustomerRecords()) {
     System.out.println(rec);
 }
 for (DomainListenerGrant grant : d.listenerGrants()) {
-    System.out.println(grant);
+    System.out.println(grant.domainStatus());
 }
+
+d.replace(null, false);              // switch sending off without deleting
+d.replace("dmarc@example.com", true); // switch it back on
+d.rotateDkimKey();
 ```
 
 ### Listeners - `ws.listeners()`
@@ -561,7 +581,8 @@ Operations: `reload()`, `rename(String)`,
 `notificationSetting()`, `updateNotifications(boolean)`,
 `updateNotifications(Consumer<UpdateListenerNotificationsRequest.Builder>)`,
 `updateNotifications(UpdateListenerNotificationsRequest)`, `delete()`.
-Children: `routingScripts()`, `credentials()`, `sendingDomainPolicy()`, `mtaRateLimit()`.
+Children: `routingScripts()`, `credentials()`, `webhookSubscriptions()`,
+`sendingDomainPolicy()`, `mtaRateLimit()`.
 
 A new listener has no routing script and uses the listener-type default:
 submission listeners deliver through the workspace's leased pool for the
@@ -643,9 +664,10 @@ listener.routingScripts().publish(revision.revision());
 again. The published revision becomes superseded and history is kept, so
 `rollback(revision)` can restore it.
 
-Webhook endpoints are the destinations a script names in `corbie.http`.
-Accepted messages, delivery attempts, and sampled routing-script faults arrive
-on the client notification stream in the `mail` module.
+Webhook endpoints are the destinations a script names in `corbie.http` and the
+targets of listener webhook subscriptions. Accepted messages, delivery attempts,
+and sampled routing-script faults arrive on the client notification stream in
+the `mail` module or as signed deliveries to subscribed webhooks.
 
 ### Listener credentials - `listener.credentials()`
 
@@ -677,6 +699,9 @@ for (ListenerCredential c : listener.credentials().list()) {
 | `SendingDomainPolicy update(List<SendingDomainPolicyGrantRequest>)` | `PUT .../{listener}/sending-domain-policy` |
 | `SendingDomainPolicy update(Consumer<ReplaceSendingDomainPolicyRequest.Builder>)` | `PUT .../{listener}/sending-domain-policy` |
 | `SendingDomainPolicy update(ReplaceSendingDomainPolicyRequest)` | `PUT .../{listener}/sending-domain-policy` |
+
+A grant covers exactly its domain; pending or suspended domains can be granted,
+and runtime sending requires sending to be enabled and the domain verified.
 
 ### Listener MTA rate limit - `listener.mtaRateLimit()`
 
@@ -842,7 +867,8 @@ Operations: `reload()`, `update(String mtaListenerId, String domainName)`,
 | `SmtpRelay getByRef(String relayRef)` | `GET .../smtp-relays/ref/{relay_ref}` |
 
 `SmtpRelay` data: `id()`, `tenantId()`, `relayRef()`, `displayName()`,
-`isActive()`, `credentialsPresent()`.
+`isActive()`, `credentialsPresent()`, and on reads, when readable, `host()`,
+`port()`, `username()`, and `password()` (`MaskedCredential`).
 Operations: `reload()`, `update(Consumer<UpdateSmtpRelayRequest.Builder>)`,
 `update(UpdateSmtpRelayRequest)`, `setActive(boolean)`,
 `setActive(Consumer<SetIntegrationActiveRequest.Builder>)`,
@@ -859,7 +885,9 @@ Operations: `reload()`, `update(Consumer<UpdateSmtpRelayRequest.Builder>)`,
 | `StorageIntegration getByRef(String storageRef)` | `GET .../ref/{storage_ref}` |
 
 `StorageIntegration` data: `id()`, `tenantId()`, `storageRef()`, `displayName()`,
-`isActive()`, `credentialsPresent()`.
+`isActive()`, `credentialsPresent()`, and on reads, when readable, `bucketName()`,
+`region()`, `endpointUrl()`, `forcePathStyle()`, `accessKey()`, and `secretKey()`
+(`MaskedCredential`).
 Operations: `reload()`,
 `update(Consumer<UpdateStorageIntegrationRequest.Builder>)`,
 `update(UpdateStorageIntegrationRequest)`, `setActive(boolean)`,
@@ -907,6 +935,41 @@ System.out.println(endpoint.signingSecret());   // store now; verify calls with 
 endpoint.setCredential(SetWebhookEndpointCredentialRequest.of("X-API-Key", "sk-123"));
 ```
 
+### Webhook subscriptions - `listener.webhookSubscriptions()`
+
+| Method | Endpoint |
+| --- | --- |
+| `Paged<WebhookSubscription> list()` | `GET .../{listener}/webhook-subscriptions` |
+| `WebhookSubscription create(Consumer<CreateWebhookSubscriptionRequest.Builder>)` | `POST .../{listener}/webhook-subscriptions` |
+| `WebhookSubscription create(CreateWebhookSubscriptionRequest)` | `POST .../{listener}/webhook-subscriptions` |
+| `WebhookSubscription get(String subscriptionId)` | `GET .../webhook-subscriptions/{subscription_id}` |
+| `WebhookSubscription replace(String subscriptionId, ReplaceWebhookSubscriptionRequest)` | `PUT .../webhook-subscriptions/{subscription_id}` |
+| `void delete(String subscriptionId)` | `DELETE .../webhook-subscriptions/{subscription_id}` |
+
+`ws.webhookSubscriptions()` is the workspace-level form; pass the listener ID to
+each method. A listener can have several subscriptions, each to a different
+active endpoint in the same workspace; an endpoint with a subscription cannot
+be deactivated or deleted.
+
+`WebhookSubscription` data: `id()`, `tenantId()`, `listenerId()`,
+`webhookEndpointId()`, `eventTypes()`, `createdAt()`. Operations: `reload()`,
+`replace(...)`, `delete()`. `eventTypes()` is a list of `WebhookEventType`:
+`ACCEPTED`, `ATTEMPT`, `FAULT`, or exactly `ALL` (`["*"]`) for every event type,
+including types added later. Receivers must ignore event types they do not
+recognize. Deliveries are signed with the endpoint's signing secret and verified
+with the `mail` module's `WebhookVerifier.verifyEvent(...)`.
+
+```java
+WebhookSubscription subscription = listener.webhookSubscriptions()
+        .create(CreateWebhookSubscriptionRequest.builder()
+                .webhookEndpointId(endpointId)
+                .eventTypes(WebhookEventType.ACCEPTED, WebhookEventType.FAULT)
+                .build());
+subscription.replace(ReplaceWebhookSubscriptionRequest.builder()
+        .eventTypes(WebhookEventType.ALL)
+        .build());
+```
+
 ### Connected applications - `ws.connectedApps()`
 
 | Method | Endpoint |
@@ -949,6 +1012,12 @@ System.out.println(reputation.score());
 | Method | Endpoint |
 | --- | --- |
 | `TenantQuota get()` | `GET /v1/tenants/{slug}/quotas` |
+
+`EffectiveTenantQuotas` includes `maxWebhookSubscriptionsPerListener()`.
+`TenantQuotaUsage` includes the scalar usage counters plus optional
+per-listener high-watermarks (`listenerCredentialsPerListener()`,
+`scriptRevisionsPerListener()`, `webhookSubscriptionsPerListener()`) and
+`recipientSetMembersPerSet()`.
 
 ### MTA rate limits - `ws.mtaRateLimits()`
 
@@ -1089,7 +1158,8 @@ Typed request and response models live in `sh.corbie.admin.model`. Notable
 records include:
 
 - Tenancy: `Tenant`, `TenantStatus`, `TenantHeld`, `TenantQuota`,
-  `TenantQuotaUsage`, `EffectiveTenantQuotas`, `TenantDedicatedIPPool`.
+  `TenantQuotaUsage`, `ListenerScopedQuotaUsage`, `RecipientSetScopedQuotaUsage`,
+  `EffectiveTenantQuotas`, `TenantDedicatedIPPool`.
 - Members and tokens: `Member`, `MemberRole`, `Invite`, `InviteStatus`,
   `CreateInviteRequest`, `ReplaceMemberRequest`, `APIToken`, `IssuedAPIToken`,
   `CreateAPITokenRequest`.
@@ -1113,8 +1183,7 @@ records include:
 - Listener credentials: `ListenerCredential`, `ListenerCredentialData`,
   `IssuedListenerCredential`.
 - Sending-domain policy: `SendingDomainPolicy`, `SendingDomainPolicyGrant`,
-  `SendingDomainPolicyGrantRequest`, `SendingDomainSubdomainScope`,
-  `ReplaceSendingDomainPolicyRequest`.
+  `SendingDomainPolicyGrantRequest`, `ReplaceSendingDomainPolicyRequest`.
 - Suppressions: `TenantSuppression`, `TenantSuppressionData`,
   `SuppressionReason`, `CreateTenantSuppressionRequest`,
   `UpdateTenantSuppressionRequest`.
@@ -1144,7 +1213,11 @@ records include:
   `SetIntegrationActiveRequest`.
 - Webhooks: `WebhookEndpoint`, `WebhookEndpointData`, `IssuedWebhookEndpoint`,
   `CreateWebhookEndpointRequest`, `UpdateWebhookEndpointRequest`,
-  `SetWebhookEndpointCredentialRequest`.
+  `SetWebhookEndpointCredentialRequest`; `WebhookSubscription`,
+  `WebhookSubscriptionData`, `WebhookEventType`,
+  `CreateWebhookSubscriptionRequest`, `ReplaceWebhookSubscriptionRequest`.
+- Masked credentials: `MaskedCredential` (returned for stored relay passwords
+  and storage secret keys).
 - MTA rate limits: `MTARateLimitPolicy`, `MTARateLimitOverride`,
   `MtaRateLimitScope`, `MtaRateLimitSource`.
 - Governance: `AuditLog`, `AuditActorKind`, `AuditStatus`,

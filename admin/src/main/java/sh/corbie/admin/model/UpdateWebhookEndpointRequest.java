@@ -4,7 +4,7 @@ package sh.corbie.admin.model;
  * Request body for {@code PUT /v1/tenants/{slug}/webhook-endpoints/{endpoint_id}}.
  *
  * @param displayName human-readable endpoint name
- * @param targetUrl   HTTPS URL that routing scripts call with mx.http
+ * @param targetUrl   HTTPS URL that routing scripts call with corbie.http
  */
 public record UpdateWebhookEndpointRequest(
         String displayName,
@@ -36,7 +36,7 @@ public record UpdateWebhookEndpointRequest(
         }
 
         /**
-         * Sets the HTTPS URL that routing scripts call with mx.http.
+         * Sets the HTTPS URL that routing scripts call with corbie.http.
          *
          * @param targetUrl HTTPS delivery target URL
          * @return this builder

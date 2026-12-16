@@ -3,24 +3,19 @@ package sh.corbie.admin.model;
 /**
  * One domain grant in a sending-domain policy replacement.
  *
- * @param domainId       identifier of the granted domain
- * @param subdomainScope {@code exact} or {@code include_subdomains}
+ * @param domainId identifier of the granted domain
  */
-public record SendingDomainPolicyGrantRequest(
-        String domainId,
-        SendingDomainSubdomainScope subdomainScope) {
+public record SendingDomainPolicyGrantRequest(String domainId) {
 
     /**
      * Validates and creates a sending-domain grant.
      *
-     * @param domainId       identifier of the granted domain
-     * @param subdomainScope {@code exact} or {@code include_subdomains}
+     * @param domainId identifier of the granted domain
      * @throws IllegalArgumentException if the domain identifier is missing or not
-     *         a UUID, or the subdomain scope is missing
+     *         a UUID
      */
     public SendingDomainPolicyGrantRequest {
         RequestSupport.requireUuid(domainId, "domain_id");
-        RequestSupport.require(subdomainScope, "subdomain_scope");
     }
 
     /**
@@ -35,7 +30,6 @@ public record SendingDomainPolicyGrantRequest(
     /** Builds {@link SendingDomainPolicyGrantRequest} instances. */
     public static final class Builder {
         private String domainId;
-        private SendingDomainSubdomainScope subdomainScope;
 
         /**
          * Sets the granted domain identifier.
@@ -49,24 +43,13 @@ public record SendingDomainPolicyGrantRequest(
         }
 
         /**
-         * Sets the subdomain scope.
-         *
-         * @param subdomainScope {@code exact} or {@code include_subdomains}
-         * @return this builder
-         */
-        public Builder subdomainScope(SendingDomainSubdomainScope subdomainScope) {
-            this.subdomainScope = subdomainScope;
-            return this;
-        }
-
-        /**
          * Builds the request.
          *
          * @return a new request
          * @throws IllegalArgumentException when a field is missing or invalid
          */
         public SendingDomainPolicyGrantRequest build() {
-            return new SendingDomainPolicyGrantRequest(domainId, subdomainScope);
+            return new SendingDomainPolicyGrantRequest(domainId);
         }
     }
 }

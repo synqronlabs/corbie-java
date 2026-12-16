@@ -81,6 +81,64 @@ public final class StorageIntegration extends Entity<StorageIntegrationData> {
     }
 
     /**
+     * Returns the target bucket name returned by the last create or update,
+     * when readable.
+     *
+     * @return the bucket name, or {@code null} when omitted
+     */
+    public String bucketName() {
+        return data.bucketName();
+    }
+
+    /**
+     * Returns the bucket region returned by the last create or update, when
+     * readable.
+     *
+     * @return the bucket region, or {@code null} when omitted
+     */
+    public String region() {
+        return data.region();
+    }
+
+    /**
+     * Returns the custom endpoint URL returned by the last create or update,
+     * when readable.
+     *
+     * @return the endpoint URL, or {@code null} when omitted
+     */
+    public String endpointUrl() {
+        return data.endpointUrl();
+    }
+
+    /**
+     * Returns whether path-style bucket addressing is used, when readable.
+     *
+     * @return the path-style flag, or {@code null} when omitted
+     */
+    public Boolean forcePathStyle() {
+        return data.forcePathStyle();
+    }
+
+    /**
+     * Returns the storage access key returned by the last create or update,
+     * when readable.
+     *
+     * @return the access key, or {@code null} when omitted
+     */
+    public String accessKey() {
+        return data.accessKey();
+    }
+
+    /**
+     * Returns the masked storage secret key metadata, when readable.
+     *
+     * @return the masked credential, or {@code null} when omitted
+     */
+    public MaskedCredential secretKey() {
+        return data.secretKey();
+    }
+
+    /**
      * Re-fetches this integration and returns a fresh snapshot.
      *
      * @return a fresh integration snapshot

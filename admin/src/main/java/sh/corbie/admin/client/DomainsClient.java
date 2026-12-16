@@ -8,11 +8,13 @@ import sh.corbie.admin.model.Domain;
 import sh.corbie.admin.model.DomainData;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Tenant domain collection. Every read and creation returns a hydrated
- * {@link Domain} entity whose operations ({@code replace}, {@code delete},
- * {@code listenerGrants}) act on that domain.
+ * {@link Domain} entity whose operations ({@code replace}, {@code rotateDkimKey},
+ * {@code delete}, {@code listenerGrants}) act on that domain.
  *
  * <pre>{@code
  * for (Domain d : ws.domains().list()) {
@@ -99,7 +101,37 @@ public final class DomainsClient {
         return new Domain(client, path() + "/" + data.id(), data);
     }
 
+    /**
+     * Asks Corbie to rotate a sending domain's DKIM key ahead of its scheduled
+     * rotation.
+     *
+     * @param domainId domain identifier
+     * @return the domain with {@code dkimRotationRequestedAt} set until the rotation completes
+     * @throws IOException if the request fails or is interrupted
+     */
+    public Domain rotateDkimKey(String domainId) throws IOException {
+        String resourcePath = path() + "/" + encode(domainId);
+        DomainData data = client.post(resourcePath + "/dkim-rotation", null).as(DomainData.class);
+        return new Domain(client, path() + "/" + data.id(), data);
+    }
+
+    /**
+     * Alias for {@link #rotateDkimKey(String)} using the contract's DKIM acronym
+     * casing.
+     *
+     * @param domainId domain identifier
+     * @return the domain with {@code dkimRotationRequestedAt} set until the rotation completes
+     * @throws IOException if the request fails or is interrupted
+     */
+    public Domain rotateDKIMKey(String domainId) throws IOException {
+        return rotateDkimKey(domainId);
+    }
+
     private String path() {
         return "/tenants/" + tenantSlug + "/domains";
+    }
+
+    private static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 }

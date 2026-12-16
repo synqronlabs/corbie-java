@@ -21,8 +21,8 @@ import java.util.List;
  * @param recipient the recipient context whose routing faulted
  * @param smtpResponse the reply the sender received, such as a {@code 451} deferral
  * @param fault the stable fault reason, message, and script line
- * @param log the script's {@code mx.log} lines, in order
- * @param httpCalls every {@code mx.http} call the invocation made
+ * @param log the script's {@code corbie.log} lines, in order
+ * @param httpCalls every {@code corbie.http} call the invocation made
  * @param suppressedFaults same-revision faults the producer did not report
  */
 public record FaultEvent(

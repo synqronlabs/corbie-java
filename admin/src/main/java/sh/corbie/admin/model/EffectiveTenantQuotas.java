@@ -16,6 +16,7 @@ package sh.corbie.admin.model;
  * @param maxListenerCredentialsPerListener maximum listener credentials per listener
  * @param maxScriptSourceBytes maximum total routing-script source bytes allowed
  * @param maxScriptRevisionsPerListener maximum retained routing-script revisions per listener
+ * @param maxWebhookSubscriptionsPerListener maximum webhook subscriptions per listener
  * @param maxSmtpRelays maximum SMTP relays allowed
  * @param maxStorageIntegrations maximum storage integrations allowed
  * @param maxHttpEndpoints maximum HTTP endpoints allowed
@@ -60,6 +61,7 @@ public record EffectiveTenantQuotas(
         Integer maxListenerCredentialsPerListener,
         Integer maxScriptSourceBytes,
         Integer maxScriptRevisionsPerListener,
+        Integer maxWebhookSubscriptionsPerListener,
         Integer maxSmtpRelays,
         Integer maxStorageIntegrations,
         Integer maxHttpEndpoints,

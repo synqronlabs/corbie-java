@@ -13,9 +13,9 @@ import java.util.List;
  *                       false there.
  * @param intents non-terminal effects that executed with the terminal, in call order
  * @param skipped non-terminal effects skipped by an execution-time check
- * @param log the script's {@code mx.log} lines
+ * @param log the script's {@code corbie.log} lines
  * @param fault the fault that made the default apply, when one occurred
- * @param httpCalls every {@code mx.http} audit record
+ * @param httpCalls every {@code corbie.http} audit record
  * @param trace host-operation trace
  * @param durationUs simulated run duration in microseconds
  */

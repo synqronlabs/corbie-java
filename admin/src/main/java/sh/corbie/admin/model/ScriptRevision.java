@@ -11,7 +11,7 @@ import java.util.List;
  * @param revision per-listener revision number, starting at 1
  * @param status lifecycle state
  * @param publishable whether the revision compiled and validated without errors
- * @param source Lua 5.4 source defining {@code function handle(mail, mx)}
+ * @param source Lua 5.4 source defining {@code function handle(mail, corbie)}
  * @param sourceSha256 lowercase hex SHA-256 of the source
  * @param schemaVersion fact schema the revision is pinned to
  * @param dependencies resolved dependency manifest

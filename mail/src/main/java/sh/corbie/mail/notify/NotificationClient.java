@@ -87,6 +87,19 @@ public final class NotificationClient implements AutoCloseable {
         return connect(options, JnatsNotifyTransport.FACTORY);
     }
 
+    /**
+     * Decodes one notification event from its event kind and raw JSON body,
+     * for example a webhook subscription delivery.
+     *
+     * @param kind the event type ({@code accepted}, {@code attempt}, or {@code fault})
+     * @param body the JSON body
+     * @return the decoded event
+     * @throws NotificationDecodeException when the body is not a valid notification
+     */
+    public static NotificationEvent decodeEvent(String kind, byte[] body) {
+        return NotifyDecoder.decodeEvent(kind, body);
+    }
+
     /** Connects through an injected transport factory. */
     static NotificationClient connect(NotificationClientOptions options, NotifyTransport.Factory factory) {
         NotifySettings settings = NotifySettings.normalize(options);

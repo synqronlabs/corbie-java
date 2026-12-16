@@ -2,7 +2,6 @@ package sh.corbie.admin;
 
 import sh.corbie.admin.model.ReplaceSendingDomainPolicyRequest;
 import sh.corbie.admin.model.SendingDomainPolicyGrantRequest;
-import sh.corbie.admin.model.SendingDomainSubdomainScope;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -28,13 +27,11 @@ class SendingDomainPolicyRequestTest {
     }
 
     @Test
-    void grantRequiresDomainAndScope() {
+    void grantRequiresDomain() {
         assertThrows(IllegalArgumentException.class, () -> SendingDomainPolicyGrantRequest.builder()
-                .subdomainScope(SendingDomainSubdomainScope.EXACT).build());
+                .build());
         assertThrows(IllegalArgumentException.class, () -> SendingDomainPolicyGrantRequest.builder()
-                .domainId(DOMAIN_ID).build());
-        assertThrows(IllegalArgumentException.class, () -> SendingDomainPolicyGrantRequest.builder()
-                .domainId("domain-1").subdomainScope(SendingDomainSubdomainScope.EXACT).build());
+                .domainId("domain-1").build());
     }
 
     @Test
@@ -47,7 +44,6 @@ class SendingDomainPolicyRequestTest {
         assertDoesNotThrow(() -> ReplaceSendingDomainPolicyRequest.builder()
                 .grants(List.of(SendingDomainPolicyGrantRequest.builder()
                         .domainId(DOMAIN_ID)
-                        .subdomainScope(SendingDomainSubdomainScope.INCLUDE_SUBDOMAINS)
                         .build()))
                 .build());
     }

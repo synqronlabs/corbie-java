@@ -18,6 +18,7 @@ import sh.corbie.admin.client.SmtpRelaysClient;
 import sh.corbie.admin.client.StorageIntegrationsClient;
 import sh.corbie.admin.client.SuppressionsClient;
 import sh.corbie.admin.client.WebhookEndpointsClient;
+import sh.corbie.admin.client.WebhookSubscriptionsClient;
 import sh.corbie.admin.model.Tenant;
 
 import java.io.IOException;
@@ -179,6 +180,17 @@ public final class Workspace {
      */
     public WebhookEndpointsClient webhookEndpoints() {
         return new WebhookEndpointsClient(client, tenantSlug);
+    }
+
+    /**
+     * Accesses listener webhook subscriptions across this workspace. Pass a
+     * listener identifier to each operation, or use
+     * {@link sh.corbie.admin.model.Listener#webhookSubscriptions()} for a listener-bound client.
+     *
+     * @return a client for webhook-subscription operations in this workspace
+     */
+    public WebhookSubscriptionsClient webhookSubscriptions() {
+        return new WebhookSubscriptionsClient(client, tenantSlug);
     }
 
     /**

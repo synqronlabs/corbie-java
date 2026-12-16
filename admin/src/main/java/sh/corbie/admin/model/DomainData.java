@@ -8,18 +8,20 @@ import java.util.List;
  * <p>Prefer the {@link Domain} entity, which exposes this data plus the
  * domain's operations.
  *
- * @param id domain identifier
- * @param tenantId owning tenant identifier
- * @param domainName domain name
- * @param verificationToken DNS ownership verification token
- * @param sendingEnabled whether outbound sending is enabled
- * @param dkimActiveSelector active DKIM selector
- * @param spfVerified whether SPF is verified
- * @param dkimVerified whether DKIM is verified
- * @param dmarcVerified whether DMARC is verified
- * @param dmarcReportAddress optional DMARC aggregate report mailbox
- * @param dnsLastCheckedAt timestamp of the last DNS check
- * @param status lifecycle status
+ * @param id                     domain identifier
+ * @param tenantId               owning tenant identifier
+ * @param domainName             domain name
+ * @param verificationToken      DNS ownership verification token
+ * @param sendingEnabled         whether outbound sending is enabled
+ * @param dkimActiveSelector     active DKIM selector
+ * @param dkimRotatedAt          when the active DKIM selector last changed, or when the domain was onboarded
+ * @param dkimRotationRequestedAt when the DKIM rotation in progress was requested, or {@code null}
+ * @param spfVerified            whether SPF is verified
+ * @param dkimVerified           whether DKIM is verified
+ * @param dmarcVerified          whether DMARC is verified
+ * @param dmarcReportAddress     optional DMARC aggregate report mailbox
+ * @param dnsLastCheckedAt       timestamp of the last DNS check
+ * @param status                 lifecycle status
  * @param requiredCustomerRecords DNS records the customer must create
  */
 public record DomainData(
@@ -29,6 +31,8 @@ public record DomainData(
         String verificationToken,
         boolean sendingEnabled,
         String dkimActiveSelector,
+        String dkimRotatedAt,
+        String dkimRotationRequestedAt,
         boolean spfVerified,
         boolean dkimVerified,
         boolean dmarcVerified,

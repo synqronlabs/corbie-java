@@ -8,7 +8,7 @@ import java.util.Map;
  * {@code POST /v1/tenants/{slug}/listeners/{id}/script/revisions/{revision}/simulate}.
  *
  * @param fixture synthesized message
- * @param httpStubs responses {@code mx.http} calls receive (at most two)
+ * @param httpStubs responses {@code corbie.http} calls receive (at most two)
  * @param recipientSets set name to member addresses, standing in for tenant sets
  */
 public record SimulateScriptRevisionRequest(

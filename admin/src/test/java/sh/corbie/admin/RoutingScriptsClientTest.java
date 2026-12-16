@@ -119,9 +119,9 @@ class RoutingScriptsClientTest {
 
     @Test
     void savesDraftsAndPagesTheHistory() throws Exception {
-        ScriptRevision revision = scripts.createRevision("function handle(mail, mx) end");
+        ScriptRevision revision = scripts.createRevision("function handle(mail, corbie) end");
         assertEquals("POST", method.get());
-        assertTrue(body.get().contains("\"source\":\"function handle(mail, mx) end\""));
+        assertTrue(body.get().contains("\"source\":\"function handle(mail, corbie) end\""));
 
         List<sh.corbie.admin.model.ScriptRevisionSummary> summaries = scripts.listRevisions().toList();
         assertEquals(2, summaries.size());
@@ -163,7 +163,7 @@ class RoutingScriptsClientTest {
         return """
                 {
                   "id":"rev-id","listener_id":"l1","revision":3,"status":"published",
-                  "publishable":true,"source":"function handle(mail, mx) end",
+                  "publishable":true,"source":"function handle(mail, corbie) end",
                   "source_sha256":"abc","schema_version":"corbie/mail/v1",
                   "dependencies":{"forward":[],"relay":[],"storage":[],"endpoint":["risk"],
                                   "template":[],"pool":[],"sets":[]},
@@ -195,7 +195,7 @@ class RoutingScriptsClientTest {
 
     private static String exportedJSON() {
         return """
-                {"listener_id":"l1","revision":3,"source":"function handle(mail, mx) end",
+                {"listener_id":"l1","revision":3,"source":"function handle(mail, corbie) end",
                  "dependencies":{"forward":[],"relay":[],"storage":[],"endpoint":["risk"],
                                  "template":[],"pool":[],"sets":[]}}""";
     }

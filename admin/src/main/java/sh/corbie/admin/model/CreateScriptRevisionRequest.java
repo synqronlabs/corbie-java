@@ -3,7 +3,7 @@ package sh.corbie.admin.model;
 /**
  * Request body for {@code POST /v1/tenants/{slug}/listeners/{id}/script/revisions}.
  *
- * @param source Lua 5.4 source defining {@code function handle(mail, mx)}
+ * @param source Lua 5.4 source defining {@code function handle(mail, corbie)}
  */
 public record CreateScriptRevisionRequest(String source) {
 

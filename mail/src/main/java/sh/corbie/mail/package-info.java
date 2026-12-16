@@ -9,7 +9,7 @@
  * <p>Message building and modeling live in {@code sh.corbie.mail.model},
  * MIME parsing and generation in {@code sh.corbie.mail.mime}, recipient
  * feedback in {@code sh.corbie.mail.feedback}, signed endpoint-call
- * verification in {@code sh.corbie.mail.webhook}, and client notification
+ * and notification-webhook verification in {@code sh.corbie.mail.webhook}, and client notification
  * consumption in {@code sh.corbie.mail.notify}.
  */
 package sh.corbie.mail;

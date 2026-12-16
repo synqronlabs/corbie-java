@@ -1,7 +1,7 @@
 package sh.corbie.mail.notify;
 
 /**
- * The audit record of one {@code mx.http} call. Response bodies are never
+ * The audit record of one {@code corbie.http} call. Response bodies are never
  * recorded.
  *
  * @param endpoint endpoint reference the script named

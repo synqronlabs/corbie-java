@@ -81,6 +81,45 @@ public final class SmtpRelay extends Entity<SmtpRelayData> {
     }
 
     /**
+     * Returns the relay host returned by the last create or update, when
+     * readable.
+     *
+     * @return the relay host, or {@code null} when omitted
+     */
+    public String host() {
+        return data.host();
+    }
+
+    /**
+     * Returns the relay port returned by the last create or update, when
+     * readable.
+     *
+     * @return the relay port, or {@code null} when omitted
+     */
+    public Integer port() {
+        return data.port();
+    }
+
+    /**
+     * Returns the relay username returned by the last create or update, when
+     * readable.
+     *
+     * @return the relay username, or {@code null} when omitted
+     */
+    public String username() {
+        return data.username();
+    }
+
+    /**
+     * Returns the masked relay password metadata, when readable.
+     *
+     * @return the masked credential, or {@code null} when omitted
+     */
+    public MaskedCredential password() {
+        return data.password();
+    }
+
+    /**
      * Re-fetches this relay and returns a fresh snapshot.
      *
      * @return a fresh relay snapshot

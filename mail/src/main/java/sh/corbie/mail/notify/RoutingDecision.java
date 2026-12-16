@@ -18,9 +18,9 @@ import java.util.List;
  * @param scriptRevision the published revision number; zero when none ran
  * @param intents non-terminal effects that executed with the terminal, in call order
  * @param skipped non-terminal effects skipped by an execution-time check
- * @param log the script's {@code mx.log} lines
+ * @param log the script's {@code corbie.log} lines
  * @param fault the fault that made the listener-type default apply
- * @param httpCalls every {@code mx.http} call the invocation made
+ * @param httpCalls every {@code corbie.http} call the invocation made
  */
 public record RoutingDecision(
         TerminalAction terminalAction,

@@ -63,7 +63,7 @@ public final class WebhookEndpoint extends Entity<WebhookEndpointData> {
     }
 
     /**
-     * Returns the HTTPS URL that routing scripts call with {@code mx.http}.
+     * Returns the HTTPS URL that routing scripts call with {@code corbie.http}.
      *
      * @return the delivery target URL
      */
@@ -91,7 +91,7 @@ public final class WebhookEndpoint extends Entity<WebhookEndpointData> {
 
     /**
      * Returns the header that carries the endpoint's stored credential on
-     * routing-script {@code mx.http} calls.
+     * routing-script {@code corbie.http} calls.
      *
      * <p>The credential value is write-only and never returned. Absent when the
      * endpoint has no credential and calls are signed instead.
@@ -210,7 +210,7 @@ public final class WebhookEndpoint extends Entity<WebhookEndpointData> {
     }
 
     /**
-     * Stores a credential that {@code mx.http} calls to this endpoint send as a
+     * Stores a credential that {@code corbie.http} calls to this endpoint send as a
      * header.
      *
      * <p>The value is write-only and never returned. While a credential is set,
@@ -227,7 +227,7 @@ public final class WebhookEndpoint extends Entity<WebhookEndpointData> {
     }
 
     /**
-     * Removes the stored credential so {@code mx.http} calls are signed again.
+     * Removes the stored credential so {@code corbie.http} calls are signed again.
      *
      * <p>The operation is idempotent.
      *

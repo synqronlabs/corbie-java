@@ -334,7 +334,7 @@ public final class SmtpClient implements AutoCloseable {
 
         if (!fromResponse.isSuccess()) {
             safeRset();
-            return new SendResult(false, List.of(), fromResponse.message());
+            return new SendResult(false, List.of(), fromResponse.message(), null, fromResponse.code());
         }
 
         boolean anyAccepted = false;
@@ -355,7 +355,8 @@ public final class SmtpClient implements AutoCloseable {
         if (!success) {
             safeRset();
         }
-        return new SendResult(success, results, transactionResponse.message());
+        return new SendResult(success, results, transactionResponse.message(),
+                null, transactionResponse.code());
     }
 
     private SmtpResponse transferBytes(byte[] message) throws IOException {

@@ -5,7 +5,7 @@ package sh.corbie.admin.model;
  * {@code PUT /v1/tenants/{slug}/webhook-endpoints/{id}/credential}.
  *
  * <p>The header names where the credential is sent on routing-script
- * {@code mx.http} calls. The value is stored in Vault and never returned. While
+ * {@code corbie.http} calls. The value is stored in Vault and never returned. While
  * a credential is set, calls carry only the script's headers and the
  * credential: they are not signed and carry no {@code X-Corbie-*} headers.
  *

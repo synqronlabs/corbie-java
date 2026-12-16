@@ -9,12 +9,13 @@
 The official Java client for the [Corbie](https://corbie.sh) email platform.
 It has two modules:
 
-- **`mail`**: send mail over SMTP, build and parse MIME messages, receive
-  accepted-message notifications, verify signed routing-script endpoint calls,
-  and submit feedback.
+- **`mail`**: send mail over SMTP or HTTPS, build and parse MIME messages,
+  receive client notifications over NATS or webhooks, verify signed
+  routing-script endpoint calls and notification webhook deliveries, and submit
+  feedback.
 - **`admin`**: drive the control-plane REST API: domains, listeners, routing
-  scripts, suppressions, recipient sets, analytics, and the rest of your
-  workspace.
+  scripts, webhook endpoints and subscriptions, suppressions, recipient sets,
+  analytics, and the rest of your workspace.
 
 ## Documentation
 
@@ -58,8 +59,8 @@ repositories {
 }
 
 dependencies {
-    implementation("sh.corbie:mail:4.0.0")    // send & receive mail
-    implementation("sh.corbie:admin:4.0.0")   // control-plane API
+    implementation("sh.corbie:mail:5.0.0")    // send & receive mail
+    implementation("sh.corbie:admin:5.0.0")   // control-plane API
 }
 ```
 
@@ -70,12 +71,12 @@ dependencies {
     <dependency>
         <groupId>sh.corbie</groupId>
         <artifactId>mail</artifactId>
-        <version>4.0.0</version>
+        <version>5.0.0</version>
     </dependency>
     <dependency>
         <groupId>sh.corbie</groupId>
         <artifactId>admin</artifactId>
-        <version>4.0.0</version>
+        <version>5.0.0</version>
     </dependency>
 </dependencies>
 ```
@@ -173,13 +174,27 @@ Mail mail = MailBuilder.create()
         .build();
 ```
 
-Receiving mail is notification-driven: enable notifications for a listener, then
-consume its accepted-message, delivery-attempt, and fault events over NATS. See
-[`mail/README.md` → Client notifications](mail/README.md#client-notifications).
+For environments that can make HTTP requests but cannot speak SMTP, submit raw
+RFC 822 messages over HTTPS with `HttpMailClient` to `POST /v1/messages`:
 
-The `mail` guide covers the rest: implicit TLS, raw RFC 5322 sends, DSN/extension
-parameters, MIME parsing, signed `corbie.http` endpoint verification, and
-feedback.
+```java
+try (HttpMailClient client = HttpMailClient.builder()
+        .baseUrl("https://smtp.corbie.mx")
+        .credentials(credentialUsername, credentialSecret)
+        .build()) {
+    SendResult result = client.send(mail);
+    System.out.println("accepted as " + result.messageRef());
+}
+```
+
+Receiving mail is notification-driven: enable notifications for a listener, then
+consume its accepted-message, delivery-attempt, and fault events over NATS or
+subscribe an endpoint to receive the same events as signed webhook deliveries.
+See [`mail/README.md` → Client notifications](mail/README.md#client-notifications).
+
+The `mail` guide covers the rest: implicit TLS, HTTPS submission, raw RFC 5322
+sends, DSN/extension parameters, MIME parsing, signed `corbie.http` endpoint and
+notification webhook verification, and feedback.
 See [`mail/README.md`](mail/README.md).
 
 ## Quick start: receive mail (notifications)
@@ -219,8 +234,10 @@ try (NotificationClient client = NotificationClient.connect(
 ```
 
 A routing script that calls your own service with `corbie.http` signs the
-request; verify it with the `mail` module's webhook verifier and then decode the
-payload your endpoint defines.
+request, and a listener webhook subscription delivers client notification events
+to an endpoint as signed POSTs; verify both with the `mail` module's webhook
+verifier. Notification deliveries carry their event kind in `X-Corbie-Event` and
+are verified and decoded with `verifyEvent(...)`.
 For a third-party API that authenticates with its own key, store a write-only
 endpoint credential with the `admin` module instead; those calls carry the
 credential header and no Corbie signature. See
@@ -274,10 +291,10 @@ public class ManageWorkspace {
 ```
 
 `AdminClient` is `AutoCloseable`. Listeners expose child clients for routing
-scripts, listener credentials, sending-domain policy, and MTA rate limits. For
-authentication, pagination, typed filters, error handling, and every other
-resource family, see [`admin/README.md`](admin/README.md). For sending and
-receiving mail, see
+scripts, listener credentials, webhook subscriptions, sending-domain policy, and
+MTA rate limits. For authentication, pagination, typed filters, error handling,
+and every other resource family, see [`admin/README.md`](admin/README.md). For
+sending and receiving mail, see
 [`mail/README.md`](mail/README.md).
 
 ## Building from source
@@ -313,10 +330,11 @@ jars or the normal build, so they never affect the published artifacts.
 ./gradlew :admin:runExample -Pexample=sh.corbie.admin.examples.ManageListenersExample
 ```
 
-The `mail` examples cover sending (text/HTML, attachments, raw messages),
-consuming notifications, endpoint-call verification, MIME parsing, and feedback. The `admin` examples cover
-domains, listeners, pagination and filters, error handling, and workspace
-lifecycle state.
+The `mail` examples cover sending (text/HTML, attachments, raw messages, HTTPS
+submission), consuming notifications, endpoint-call and notification-webhook
+verification, MIME parsing, and feedback. The `admin` examples cover domains,
+listeners, webhook subscriptions, pagination and filters, error handling, and
+workspace lifecycle state.
 
 ## Contributing
 

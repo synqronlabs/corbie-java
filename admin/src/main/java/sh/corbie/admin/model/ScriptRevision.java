@@ -53,7 +53,7 @@ public final class ScriptRevision {
         return publishable;
     }
 
-    /** Lua 5.4 source defining {@code function handle(mail, mx)} */
+    /** Lua 5.4 source defining {@code function handle(mail, corbie)} */
     public String source() {
         return source;
     }
@@ -127,7 +127,7 @@ public final class ScriptRevision {
      * @param revision per-listener revision number, starting at 1
      * @param status lifecycle state
      * @param publishable whether the revision compiled and validated without errors
-     * @param source Lua 5.4 source defining {@code function handle(mail, mx)}
+     * @param source Lua 5.4 source defining {@code function handle(mail, corbie)}
      * @param sourceSha256 lowercase hex SHA-256 of the source
      * @param schemaVersion fact schema the revision is pinned to
      * @param dependencies resolved dependency manifest

@@ -42,7 +42,7 @@ public final class WebhookEndpointData {
         return displayName;
     }
 
-    /** HTTPS URL that routing scripts call with mx.http */
+    /** HTTPS URL that routing scripts call with corbie.http */
     public String targetUrl() {
         return targetUrl;
     }
@@ -105,7 +105,7 @@ public final class WebhookEndpointData {
      * @param tenantId identifier of the owning tenant
      * @param webhookRef stable reference for the endpoint
      * @param displayName human-readable endpoint name
-     * @param targetUrl HTTPS URL that routing scripts call with mx.http
+     * @param targetUrl HTTPS URL that routing scripts call with corbie.http
      * @param signingKid key identifier used to sign endpoint calls
      * @param hasSigningSecret whether a signing secret is stored
      * @param credentialHeader header carrying the stored credential, when one is set

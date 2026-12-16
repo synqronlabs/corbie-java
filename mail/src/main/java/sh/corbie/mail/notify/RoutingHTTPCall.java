@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import java.util.Objects;
 
 /**
- * The audit record of one {@code mx.http} call. Response bodies are never
+ * The audit record of one {@code corbie.http} call. Response bodies are never
  * recorded.
  *
  */

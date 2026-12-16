@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Verifies the signature of an {@code mx.http} call from a routing script.
+ * Verifies the signature of an {@code corbie.http} call from a routing script.
  *
  * <p>The script decides the request body, so after verification parse the
  * schema your endpoint defines. Map an {@link InvalidSignatureException} to

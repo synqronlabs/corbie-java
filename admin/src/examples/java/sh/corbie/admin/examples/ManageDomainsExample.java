@@ -22,10 +22,11 @@ public final class ManageDomainsExample {
 
             Domain domain = ws.domains().create("example.com");
             domain.replace("dmarc@example.com");
+            domain.rotateDkimKey();
 
             for (DomainListenerGrant grant : domain.listenerGrants()) {
                 System.out.println("listener=" + grant.listenerId()
-                        + " scope=" + grant.subdomainScope());
+                        + " status=" + grant.domainStatus());
             }
 
             for (Domain d : ws.domains().list()) {

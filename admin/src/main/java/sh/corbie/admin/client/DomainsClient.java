@@ -1,5 +1,7 @@
 package sh.corbie.admin.client;
 
+import sh.corbie.admin.internal.Java8;
+
 import sh.corbie.admin.AdminClient;
 import sh.corbie.admin.Paged;
 import sh.corbie.admin.QueryParams;
@@ -11,17 +13,8 @@ import java.io.IOException;
 
 /**
  * Tenant domain collection. Every read and creation returns a hydrated
- * {@link Domain} entity whose operations ({@code replace}, {@code delete},
- * {@code listenerGrants}) act on that domain.
- *
- * <pre>
- * for (Domain d : ws.domains().list()) {
- *     System.out.println(d.domainName() + " " + d.status());
- * }
- *
- * Domain d = ws.domains().create("example.com");
- * d.replace("dmarc@example.com");
- * </pre>
+ * {@link Domain} entity whose operations ({@code replace}, {@code rotateDkimKey},
+ * {@code delete}, {@code listenerGrants}) act on that domain.
  */
 public final class DomainsClient {
     private final AdminClient client;
@@ -70,7 +63,7 @@ public final class DomainsClient {
      * @throws IOException if the request fails or is interrupted
      */
     public Domain get(String domainId) throws IOException {
-        String resourcePath = path() + "/" + domainId;
+        String resourcePath = path() + "/" + Java8.urlEncode(domainId);
         return new Domain(client, resourcePath, client.get(resourcePath).as(DomainData.class));
     }
 
@@ -99,7 +92,33 @@ public final class DomainsClient {
         return new Domain(client, path() + "/" + data.id(), data);
     }
 
+    /**
+     * Asks Corbie to rotate a sending domain's DKIM key ahead of its scheduled
+     * rotation.
+     *
+     * @param domainId domain identifier
+     * @return the domain with {@code dkimRotationRequestedAt} set until the rotation completes
+     * @throws IOException if the request fails or is interrupted
+     */
+    public Domain rotateDkimKey(String domainId) throws IOException {
+        String resourcePath = path() + "/" + Java8.urlEncode(domainId);
+        DomainData data = client.post(resourcePath + "/dkim-rotation", null).as(DomainData.class);
+        return new Domain(client, path() + "/" + data.id(), data);
+    }
+
+    /**
+     * Alias for {@link #rotateDkimKey(String)} using the contract's DKIM
+     * acronym casing.
+     *
+     * @param domainId domain identifier
+     * @return the domain with {@code dkimRotationRequestedAt} set until the rotation completes
+     * @throws IOException if the request fails or is interrupted
+     */
+    public Domain rotateDKIMKey(String domainId) throws IOException {
+        return rotateDkimKey(domainId);
+    }
+
     private String path() {
-        return "/tenants/" + tenantSlug + "/domains";
+        return "/tenants/" + Java8.urlEncode(tenantSlug) + "/domains";
     }
 }

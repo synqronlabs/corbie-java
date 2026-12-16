@@ -84,7 +84,7 @@ public final class UpdateWebhookEndpointRequest {
             }
 
             /**
-             * Sets the HTTPS URL that routing scripts call with mx.http.
+             * Sets the HTTPS URL that routing scripts call with corbie.http.
              *
              * @param targetUrl HTTPS delivery target URL
              * @return this builder

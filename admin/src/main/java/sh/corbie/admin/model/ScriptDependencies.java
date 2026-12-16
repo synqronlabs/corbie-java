@@ -37,7 +37,7 @@ public final class ScriptDependencies {
         return storage;
     }
 
-    /** webhook-endpoint references used by {@code mx.http} */
+    /** webhook-endpoint references used by {@code corbie.http} */
     public List<String> endpoint() {
         return endpoint;
     }
@@ -84,7 +84,7 @@ public final class ScriptDependencies {
      * @param forward SMTP forward-destination references
      * @param relay SMTP relay references
      * @param storage storage-integration references
-     * @param endpoint webhook-endpoint references used by {@code mx.http}
+     * @param endpoint webhook-endpoint references used by {@code corbie.http}
      * @param template auto-reply-template references
      * @param pool dedicated IP pool references
      * @param sets sets

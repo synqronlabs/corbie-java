@@ -15,6 +15,10 @@ public final class SmtpRelayData {
     private final String displayName;
     private final boolean isActive;
     private final boolean credentialsPresent;
+    private final String host;
+    private final Integer port;
+    private final String username;
+    private final MaskedCredential password;
 
     /** unique relay identifier */
     public String id() {
@@ -46,6 +50,26 @@ public final class SmtpRelayData {
         return credentialsPresent;
     }
 
+    /** relay host, when readable */
+    public String host() {
+        return host;
+    }
+
+    /** relay port, when readable */
+    public Integer port() {
+        return port;
+    }
+
+    /** relay username, when readable */
+    public String username() {
+        return username;
+    }
+
+    /** masked relay password credential, when readable */
+    public MaskedCredential password() {
+        return password;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -60,17 +84,27 @@ public final class SmtpRelayData {
                 && Objects.equals(this.relayRef, that.relayRef)
                 && Objects.equals(this.displayName, that.displayName)
                 && this.isActive == that.isActive
-                && this.credentialsPresent == that.credentialsPresent;
+                && this.credentialsPresent == that.credentialsPresent
+                && Objects.equals(this.host, that.host)
+                && Objects.equals(this.port, that.port)
+                && Objects.equals(this.username, that.username)
+                && Objects.equals(this.password, that.password);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.id, this.tenantId, this.relayRef, this.displayName, this.isActive, this.credentialsPresent);
+        return Objects.hash(this.id, this.tenantId, this.relayRef, this.displayName,
+                this.isActive, this.credentialsPresent, this.host, this.port,
+                this.username, this.password);
     }
 
     @Override
     public String toString() {
-        return "SmtpRelayData[" + "id=" + this.id + ", " + "tenantId=" + this.tenantId + ", " + "relayRef=" + this.relayRef + ", " + "displayName=" + this.displayName + ", " + "isActive=" + this.isActive + ", " + "credentialsPresent=" + this.credentialsPresent + "]";
+        return "SmtpRelayData[id=" + this.id + ", tenantId=" + this.tenantId
+                + ", relayRef=" + this.relayRef + ", displayName=" + this.displayName
+                + ", isActive=" + this.isActive + ", credentialsPresent="
+                + this.credentialsPresent + ", host=" + this.host + ", port=" + this.port
+                + ", username=" + this.username + ", password=" + this.password + "]";
     }
 
     /**
@@ -82,14 +116,41 @@ public final class SmtpRelayData {
      * @param displayName human-readable relay name
      * @param isActive whether the relay is active
      * @param credentialsPresent whether relay credentials are stored
+     * @param host relay host, when readable
+     * @param port relay port, when readable
+     * @param username relay username, when readable
+     * @param password masked relay password credential, when readable
      */
     @JsonCreator
-    public SmtpRelayData(String id, String tenantId, String relayRef, String displayName, boolean isActive, boolean credentialsPresent) {
+    public SmtpRelayData(String id, String tenantId, String relayRef, String displayName,
+                         boolean isActive, boolean credentialsPresent, String host,
+                         Integer port, String username, MaskedCredential password) {
         this.id = id;
         this.tenantId = tenantId;
         this.relayRef = relayRef;
         this.displayName = displayName;
         this.isActive = isActive;
         this.credentialsPresent = credentialsPresent;
+        this.host = host;
+        this.port = port;
+        this.username = username;
+        this.password = password;
+    }
+
+    /**
+     * Creates relay data without the optional connection details returned on
+     * reads.
+     *
+     * @param id unique relay identifier
+     * @param tenantId identifier of the owning tenant
+     * @param relayRef stable reference for the relay
+     * @param displayName human-readable relay name
+     * @param isActive whether the relay is active
+     * @param credentialsPresent whether relay credentials are stored
+     */
+    public SmtpRelayData(String id, String tenantId, String relayRef, String displayName,
+                         boolean isActive, boolean credentialsPresent) {
+        this(id, tenantId, relayRef, displayName, isActive, credentialsPresent,
+                null, null, null, null);
     }
 }

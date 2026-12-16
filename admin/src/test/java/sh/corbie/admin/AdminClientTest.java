@@ -9,6 +9,7 @@ import sh.corbie.admin.model.MTARateLimitPolicy;
 import sh.corbie.admin.model.MailAnalyticsBucketGranularity;
 import sh.corbie.admin.model.MailAnalyticsListenerOverview;
 import sh.corbie.admin.model.MailAnalyticsListenerState;
+import sh.corbie.admin.model.ReplaceDomainRequest;
 import sh.corbie.admin.model.SmtpRelay;
 import sh.corbie.admin.model.StreamType;
 import com.sun.net.httpserver.HttpExchange;
@@ -83,6 +84,8 @@ class AdminClientTest {
             respond(exchange, 200, domainJSON());
         } else if (path.equals("/v1/tenants/acme/domains/d1") && method.equals("PUT")) {
             respond(exchange, 200, domainJSON());
+        } else if (path.equals("/v1/tenants/acme/domains/d1/dkim-rotation") && method.equals("POST")) {
+            respond(exchange, 202, domainJSON());
         } else if (path.equals("/v1/tenants/acme/auto-reply-templates/ref/welcome") && method.equals("GET")) {
             respond(exchange, 200, autoReplyTemplateJSON());
         } else if (path.equals("/v1/tenants/acme/storage-integrations/ref/archive") && method.equals("GET")) {
@@ -111,7 +114,9 @@ class AdminClientTest {
     private static String domainJSON() {
         return "{\"id\":\"d1\",\"tenant_id\":\"t1\",\"domain_name\":\"example.com\","
                 + "\"verification_token\":\"tok\",\"sending_enabled\":true,"
-                + "\"dkim_active_selector\":\"crb1\",\"spf_verified\":false,"
+                + "\"dkim_active_selector\":\"crb1\","
+                + "\"dkim_rotated_at\":\"2026-01-01T00:00:00Z\","
+                + "\"dkim_rotation_requested_at\":null,\"spf_verified\":false,"
                 + "\"dkim_verified\":false,\"dmarc_verified\":false,"
                 + "\"dmarc_report_address\":null,\"dns_last_checked_at\":null,"
                 + "\"status\":\"pending\"}";
@@ -143,7 +148,9 @@ class AdminClientTest {
 
     private static String smtpRelayJSON() {
         return "{\"id\":\"r1\",\"tenant_id\":\"t1\",\"relay_ref\":\"primary\","
-                + "\"display_name\":\"Primary\",\"is_active\":true,\"credentials_present\":true}";
+                + "\"display_name\":\"Primary\",\"is_active\":true,\"credentials_present\":true,"
+                + "\"host\":\"smtp.relay.example\",\"port\":587,\"username\":\"relay-user\","
+                + "\"password\":{\"present\":true,\"length\":32}}";
     }
 
     private static String mtaRateLimitOverrideJSON() {
@@ -218,9 +225,30 @@ class AdminClientTest {
 
     @Test
     void sendsExplicitNullForRequiredNullableFields() throws IOException {
-        client().workspace("acme").domains().get("d1").replace(null);
+        client().workspace("acme").domains().get("d1").replace((String) null);
         assertEquals("PUT", LAST_METHOD.get());
-        assertEquals("{\"dmarc_report_address\":null}", LAST_BODY.get());
+        assertEquals("{\"dmarc_report_address\":null,\"sending_enabled\":true}", LAST_BODY.get());
+    }
+
+    @Test
+    void replacesDomainSendingStateAndRequestsDkimRotation() throws IOException {
+        Domain domain = client().workspace("acme").domains().get("d1");
+        domain.replace(null, false);
+        assertEquals("PUT", LAST_METHOD.get());
+        assertEquals("{\"dmarc_report_address\":null,\"sending_enabled\":false}", LAST_BODY.get());
+
+        domain.replace(ReplaceDomainRequest.builder()
+                .dmarcReportAddress("dmarc@example.com")
+                .sendingEnabled(true)
+                .build());
+        assertEquals("{\"dmarc_report_address\":\"dmarc@example.com\",\"sending_enabled\":true}", LAST_BODY.get());
+
+        domain.rotateDkimKey();
+        assertEquals("POST", LAST_METHOD.get());
+        assertEquals("/v1/tenants/acme/domains/d1/dkim-rotation", LAST_PATH.get());
+
+        client().workspace("acme").domains().rotateDkimKey("d1");
+        assertEquals("/v1/tenants/acme/domains/d1/dkim-rotation", LAST_PATH.get());
     }
 
     @Test
@@ -263,6 +291,10 @@ class AdminClientTest {
 
         SmtpRelay relay = client().workspace("acme").smtpRelays().getByRef("primary");
         assertEquals("r1", relay.id());
+        assertEquals("smtp.relay.example", relay.host());
+        assertEquals(Integer.valueOf(587), relay.port());
+        assertEquals("relay-user", relay.username());
+        assertEquals(32, relay.password().length());
         assertEquals("/v1/tenants/acme/smtp-relays/ref/primary", LAST_PATH.get());
 
         relay.delete();

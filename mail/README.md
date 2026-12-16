@@ -1,18 +1,19 @@
 # Corbie Mail SDK (Java)
 
 The `mail` module is the Java client for the Corbie email service. It sends mail
-over SMTP, builds RFC 5322 / MIME messages (text, HTML, attachments), parses raw
-messages, verifies signed routing-script endpoint calls, consumes client
-notification events over NATS, and submits recipient feedback.
+over SMTP or HTTPS, builds RFC 5322 / MIME messages (text, HTML, attachments),
+parses raw messages, verifies signed routing-script endpoint calls and
+notification webhook deliveries, consumes client notification events over NATS,
+and submits recipient feedback.
 
 - Group / artifact: `sh.corbie` / `mail-jdk8`
-- Current version: `4.0.0-jdk8`
+- Current version: `5.0.0-jdk8`
 - JavaDoc: https://synqronlabs.github.io/corbie-java/mail/
 - Requirements: **Java 8+** (Gradle compiles, tests, and documents on a JDK 8 toolchain).
 - Runtime dependencies: `com.fasterxml.jackson.core:jackson-databind` (endpoint,
-  feedback, and notification JSON), `com.squareup.okhttp3:okhttp` (feedback and
-  raw-message downloads), and `io.nats:jnats` (the client notification
-  consumer); SMTP and MIME are pure JDK
+  feedback, and notification JSON), `com.squareup.okhttp3:okhttp` (feedback,
+  raw-message downloads, and HTTPS submission), and `io.nats:jnats` (the client
+  notification consumer); SMTP and MIME are pure JDK
 
 What it covers:
 
@@ -22,11 +23,16 @@ What it covers:
   CHUNKING/`BDAT` and PIPELINING, per-send deadlines/cancellation, streaming of
   raw messages, and a thread-safe connection pool (`SmtpPool`) that health-checks,
   evicts, and drains connections.
+- **HTTPS submission** — `HttpMailClient` (also named `HttpSubmissionClient`) for
+  environments that cannot speak SMTP, posting raw RFC 822 messages to
+  `POST /v1/messages` with HTTP Basic authentication and an envelope query.
 - **Message building** — a fluent builder producing `multipart/alternative` and
   `multipart/mixed`, transfer encodings, and RFC 2047 header encoding.
 - **MIME parsing** — a part tree plus a convenience `ParsedEmail` view.
-- **Signed endpoint calls** — HMAC verification for routing-script `mx.http`
-  calls. The script decides the body, so you verify and then decode your schema.
+- **Signed endpoint calls** — HMAC verification for routing-script `corbie.http`
+  calls and listener notification webhook deliveries. The script or subscription
+  decides the body, so you verify and then decode your schema or notification
+  event.
 - **Client notifications** — a NATS JetStream consumer for the per-listener
   accepted-message, delivery-attempt, and fault events, with automatic acknowledgement
   and exponential-backoff redelivery.
@@ -51,7 +57,7 @@ repositories {
 }
 
 dependencies {
-    implementation("sh.corbie:mail-jdk8:4.0.0-jdk8")
+    implementation("sh.corbie:mail-jdk8:5.0.0-jdk8")
 }
 ```
 
@@ -61,7 +67,7 @@ dependencies {
 <dependency>
     <groupId>sh.corbie</groupId>
     <artifactId>mail-jdk8</artifactId>
-    <version>4.0.0-jdk8</version>
+    <version>5.0.0-jdk8</version>
 </dependency>
 ```
 
@@ -76,7 +82,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.synqronlabs.corbie-java:mail:4.0.0-jdk8")
+    implementation("com.github.synqronlabs.corbie-java:mail:5.0.0-jdk8")
     // Latest main build:  ...:mail:main-SNAPSHOT
     // Or pin a commit:    ...:mail:<commit-sha>
 }
@@ -202,7 +208,7 @@ NotificationCallbacks callbacks = new NotificationCallbacks() {
 };
 ```
 
-A routing script that calls your own service with `mx.http` is verified with
+A routing script that calls your own service with `corbie.http` is verified with
 `mail/webhook`; see [Signed endpoint calls](#signed-endpoint-calls).
 
 ---
@@ -348,10 +354,11 @@ unblock it and the client is not reusable. A deadline that expires raises
 
 | Member | Description |
 | --- | --- |
-| `success()` | Whether MAIL FROM was accepted, at least one recipient was accepted, and the body was accepted. |
-| `message()` | The final server reply text. |
-| `messageRef()` | The Corbie `message_ref` id from the final reply, or `null` when absent. |
-| `recipients()` | One `RecipientResult` per recipient. |
+| `success()` | Whether the message was accepted. Over SMTP: MAIL FROM, at least one recipient, and the body were accepted. |
+| `message()` | The final server reply text, or the HTTPS status line. |
+| `messageRef()` | The Corbie `message_ref` id from the final SMTP reply or HTTPS response, or `null` when absent. |
+| `statusCode()` / `code()` | The final SMTP reply code or HTTP status code, or `0` when unavailable. |
+| `recipients()` | One `RecipientResult` per recipient over SMTP; empty over HTTPS. |
 
 `RecipientResult` exposes `recipient()`, `accepted()`, and `status()`. A failed
 `MAIL FROM` or a recipient-only failure short-circuits the transaction — the
@@ -426,6 +433,54 @@ Parameter values are validated: an unknown `NOTIFY` flag, `NEVER` combined with
 another flag, a malformed `ORCPT` address type, or an ENVID over 100 encoded
 characters fails the send with an `SmtpException` rather than being sent or
 silently dropped.
+
+---
+
+## HTTPS submission
+
+For environments that can make HTTP requests but cannot speak SMTP, use
+`HttpMailClient` (or its alias `HttpSubmissionClient`) to post raw RFC 822
+messages to `POST /v1/messages`. The transport uses HTTP Basic authentication
+with the same submission credential as SMTP, sends
+`Content-Type: message/rfc822`, and carries the envelope in the query string
+(`from`, repeated `to`). A `202` response means Corbie durably queued the
+message and carries the Corbie `message_ref`.
+
+```java
+import sh.corbie.mail.HttpMailClient;
+import sh.corbie.mail.SendResult;
+
+try (HttpMailClient client = HttpMailClient.builder()
+        .baseUrl("https://smtp.corbie.mx")
+        .credentials(credentialUsername, credentialSecret)
+        .build()) {
+    SendResult result = client.send(mail);
+    System.out.println("accepted as " + result.messageRef()
+            + " status=" + result.statusCode());
+}
+```
+
+The same client also supports `sendRaw(Envelope, byte[])` and streaming
+`sendRaw(Envelope, InputStream)` (the stream is not closed). HTTPS submission is
+raw-message only: it returns no per-recipient detail, and envelope extensions
+such as `DELIVERBY` and `REQUIRETLS` are rejected locally before sending. A
+refusal is an `HttpSubmissionException` (an `HttpException`) with
+`statusCode()`, the stable problem `code()`, `detail()`, `retryAfter()` (a
+`Duration`, zero when absent), and `retryable()` / `permanent()`. When the mail
+server made the decision, `smtpResponse()` and `smtp()` carry its SMTP reply and
+the exception cause is an `SmtpException`. The client does not retry
+automatically; retry `429` or `503` with the same request and a stable
+`Message-ID`.
+
+| Builder | Description |
+| --- | --- |
+| `.baseUrl(String)` | Base URL, for example `https://smtp.corbie.mx`. The `/v1/messages` path is appended. Cannot be combined with `.host(String)`. |
+| `.host(String)` / `.port(int)` | Host-based form using HTTPS and port 443 by default. |
+| `.credentials(username, secret)` | Required submission credential. |
+| `.httpClient(OkHttpClient)` | Custom OkHttp client. |
+| `.sslContext(SSLContext)` | TLS context for the default HTTP client. |
+| `.timeout(Duration)` | Overall request timeout. Default 11 minutes. |
+| `close()` | Marks the client closed and releases an owned OkHttp client. |
 
 ---
 
@@ -571,11 +626,11 @@ available too.
 
 ## Signed endpoint calls
 
-Routing scripts call tenant-registered endpoints with `mx.http`, and Corbie
-signs every call with the endpoint's HMAC-SHA256 key. The signature scheme is
-the one Corbie used for webhook deliveries, so this package is still published
-as `mail/webhook`. The script decides the request body, so this package verifies
-the signature and stops there: decode the schema your endpoint defines.
+Routing scripts call tenant-registered endpoints with `corbie.http`, and
+listener webhook subscriptions POST client notification events to endpoints.
+Corbie signs every call with the endpoint's HMAC-SHA256 key. For a script call
+the script decides the request body, so this package verifies the signature and
+stops there: decode the schema your endpoint defines.
 
 ### Verifying a call
 
@@ -619,18 +674,50 @@ SHA-256 of the raw body. `X-Corbie-Listener` and `X-Corbie-Revision` identify
 the script call but are **not** signed; treat them as context, not as an
 authorization decision.
 
+### Verifying notification webhook deliveries
+
+A listener webhook subscription delivers the same client notification events as
+the NATS stream as a signed `POST`. The event type is in the
+`X-Corbie-Event` header (`accepted`, `attempt`, or `fault`), and the body is the
+event JSON. Verify the signature and decode the event in one step with
+`verifyEvent` (or `verifyNotification`):
+
+```java
+NotificationEvent event = verifier.verifyEvent(method, requestUri, headers, rawBody);
+if (event instanceof AcceptedNotification) {
+    AcceptedNotification accepted = (AcceptedNotification) event;
+    System.out.println(accepted.message().taskId());
+} else if (event instanceof AttemptNotification) {
+    AttemptNotification attempt = (AttemptNotification) event;
+    System.out.println(attempt.attempt().status());
+} else if (event instanceof FaultNotification) {
+    FaultNotification fault = (FaultNotification) event;
+    System.out.println(fault.fault().fault().reason());
+}
+```
+
+`X-Corbie-Event` is not part of the signed canonical request. The
+`X-Corbie-Webhook-ID` header is the same on retries, so it can be used to drop
+duplicates. Ignore event types your receiver does not recognize; return any
+`2xx` status to acknowledge a delivery, and Corbie retries anything else. You
+can also decode a body independently with `WebhookVerifier.decodeEvent(kind,
+rawBody)` or `NotificationClient.decodeEvent(kind, rawBody)`.
+
 ### Stored credentials
 
 An endpoint can instead store a write-only credential for a third-party API that
-authenticates with its own key. While a credential is set, `mx.http` calls carry
+authenticates with its own key. While a credential is set, `corbie.http` calls carry
 that header and the script's headers, but no signature and no
 `X-Corbie-*` signing headers. This package cannot verify those calls; validate
 the credential with your own authentication middleware. Configure and remove it
 with the `admin` module's `WebhookEndpoint.setCredential(...)` and
 `deleteCredential()`.
 
-Webhook deliveries no longer exist. Accepted messages, delivery attempts, and
-sampled routing-script faults arrive on the client notification stream below.
+An endpoint receives the `corbie.http` calls a routing script makes, and when
+subscribed through the `admin` module, the listener's accepted-message,
+delivery-attempt, and sampled fault events as signed webhook deliveries. The
+same events are also available on the pull-based client notification stream
+below.
 
 ---
 
@@ -641,6 +728,11 @@ that listener's accepted-message, delivery-attempt, and sampled fault events
 over NATS. The client authenticates with the same API key used for SMTP
 submission and manages the WebSocket transport, acknowledgement, and
 redelivery.
+
+To receive the same events by HTTP push instead, create a listener webhook
+subscription with the `admin` module (`listener.webhookSubscriptions()`) and
+verify deliveries with `WebhookVerifier.verifyEvent(...)`; see
+[Signed endpoint calls](#signed-endpoint-calls).
 
 ```java
 import sh.corbie.mail.notify.AcceptedMessage;
@@ -802,6 +894,7 @@ A `404` means no stored evidence matched the submitted bytes.
 | --- | --- |
 | `sh.corbie.mail.exception.CorbieException` | Base exception for mail SDK errors (runtime). |
 | `sh.corbie.mail.SmtpException` | SMTP failures: auth rejected, STARTTLS unavailable, etc. |
+| `sh.corbie.mail.HttpException` / `HttpSubmissionException` | HTTPS submission refusal; inspect `statusCode()`, `code()`, `retryAfter()`, `retryable()`, and `permanent()`. |
 | `sh.corbie.mail.webhook.WebhookException` | Signed endpoint-call verification failed. |
 | `sh.corbie.mail.webhook.InvalidSignatureException` | The HMAC did not match; respond `401`. |
 | `sh.corbie.mail.webhook.PayloadTooLargeException` | The body exceeded the verifier limit; respond `413`. |
@@ -816,9 +909,10 @@ Transport failures (SMTP I/O, raw message download, feedback HTTP) surface as
 
 ## Packages and models
 
-- `sh.corbie.mail` — `SmtpClient`, `SmtpPool`, `SmtpConfig`, `SendOptions`,
+- `sh.corbie.mail` — `SmtpClient`, `SmtpPool`, `SmtpConfig`, `HttpMailClient`
+  (alias `HttpSubmissionClient`), `HttpMailConfig`, `SendOptions`,
   `Cancellation`, `SendResult`, `RecipientResult`, `SmtpResponse`, `EnhancedStatus`,
-  `SmtpException`, `DsnXText`.
+  `SmtpException`, `HttpException`, `HttpSubmissionException`, `DsnXText`.
 - `sh.corbie.mail.model` — `Mail`, `MailBuilder`, `Envelope`, `Path`,
   `Recipient`, `MailboxAddress`, `Headers`, `Header`, `Content`, `BodyType`,
   `DeliveryBy`, `DeliveryByMode`, `DSNEnvelopeParams`, `DSNRecipientParams`,
@@ -829,7 +923,7 @@ qualify one of them when both are in scope.
 - `sh.corbie.mail.mime` — `MimeParser`, `MimePart`, `ParsedEmail`, `Attachment`,
   `MimeWriter`, `MimeType`, `ContentTransferEncoding`.
 - `sh.corbie.mail.webhook` — `WebhookVerifier` and the verification
-  exceptions for signed `mx.http` endpoint calls.
+  exceptions for signed `corbie.http` endpoint calls.
 - `sh.corbie.mail.feedback` — `FeedbackClient`, `Disposition`, `LearningResult`,
   `FeedbackException`.
 - `sh.corbie.mail.notify` — `NotificationClient`, `NotificationClientOptions`,
@@ -858,6 +952,7 @@ them with `./gradlew :mail:compileExamplesJava` and run one with
 | `PoolSendingExample` | Reusing a small `SmtpPool` for several sends. |
 | `SendWithAttachmentsExample` | File and inline attachments. |
 | `SendRawMessageExample` | Prebuilt RFC 5322 bytes with an explicit envelope. |
+| `HttpSubmissionExample` | Submitting a raw message over the HTTPS endpoint. |
 | `StreamLargeMessageExample` | Streaming a large message from disk (`BDAT`/`DATA`). |
 | `SendWithDeadlineExample` | Per-send deadline and cancellation. |
 | `HighThroughputPoolExample` | Concurrent batch send through a bounded pool. |
@@ -866,7 +961,7 @@ them with `./gradlew :mail:compileExamplesJava` and run one with
 | `EnvelopeParametersExample` | DSN, ORCPT, DELIVERBY, BODY. |
 | `OAuthAndProxyExample` | `XOAUTH2` and SOCKS proxy configuration. |
 | `ParseMimeExample` | Parsing a raw MIME message. |
-| `VerifyEndpointCallExample` | Verifying a signed `mx.http` endpoint call. |
+| `VerifyEndpointCallExample` | Verifying a signed `corbie.http` endpoint call. |
 | `NotificationsExample` | Consuming client notification events over NATS. |
 | `FeedbackExample` / `FeedbackAsyncExample` | Feedback learning, sync and async. |
 

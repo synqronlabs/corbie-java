@@ -82,12 +82,12 @@ public final class FaultEvent {
         return fault;
     }
 
-    /** the script's {@code mx.log} lines, in order */
+    /** the script's {@code corbie.log} lines, in order */
     public List<String> log() {
         return log;
     }
 
-    /** every {@code mx.http} call the invocation made */
+    /** every {@code corbie.http} call the invocation made */
     public List<RoutingHTTPCall> httpCalls() {
         return httpCalls;
     }
@@ -131,8 +131,8 @@ public final class FaultEvent {
      * @param recipient the recipient context whose routing faulted
      * @param smtpResponse the reply the sender received, such as a {@code 451} deferral
      * @param fault the stable fault reason, message, and script line
-     * @param log the script's {@code mx.log} lines, in order
-     * @param httpCalls every {@code mx.http} call the invocation made
+     * @param log the script's {@code corbie.log} lines, in order
+     * @param httpCalls every {@code corbie.http} call the invocation made
      * @param suppressedFaults suppressedFaults
      */
     @JsonCreator

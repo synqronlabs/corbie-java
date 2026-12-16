@@ -1,6 +1,8 @@
 package sh.corbie.mail.webhook;
 
 import sh.corbie.mail.internal.Java8;
+import sh.corbie.mail.notify.NotificationEvent;
+import sh.corbie.mail.notify.NotifyDecoder;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -17,13 +19,17 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Verifies the HMAC-SHA256 signature of an Corbie endpoint call.
+ * Verifies the HMAC-SHA256 signature of a Corbie endpoint call or notification
+ * webhook delivery.
  *
- * <p>Routing scripts call tenant-registered endpoints with {@code mx.http}, and
- * Corbie signs each call with the endpoint's signing secret. The signature
- * scheme is the one Corbie used for webhook deliveries, so this package is
- * still published as {@code mail/webhook}. The script decides the request body,
+ * <p>Routing scripts call tenant-registered endpoints with {@code corbie.http},
+ * and a listener webhook subscription POSTs client notification events to a
+ * registered endpoint. Corbie signs each call with the endpoint's signing
+ * secret. For a {@code corbie.http} call the script decides the request body,
  * so verification stops at the signature: parse the body your endpoint defines.
+ * For a webhook subscription delivery, use
+ * {@link #verifyEvent(String, URI, Map, byte[])} to verify and decode the
+ * notification event using the {@value #HEADER_EVENT} header.
  *
  * <pre>{@code
  * WebhookVerifier verifier = WebhookVerifier.builder()
@@ -64,6 +70,11 @@ public final class WebhookVerifier {
     public static final String HEADER_LISTENER = "X-Corbie-Listener";
     /** Identifies the script revision that made the call; not signed. */
     public static final String HEADER_REVISION = "X-Corbie-Revision";
+    /**
+     * Carries the notification event type on a webhook subscription delivery:
+     * {@code accepted}, {@code attempt}, or {@code fault}. Not signed.
+     */
+    public static final String HEADER_EVENT = "X-Corbie-Event";
 
     private static final Duration DEFAULT_TOLERANCE = Duration.ofMinutes(5);
     private static final long DEFAULT_MAX_BODY_BYTES = 1L << 20;
@@ -163,6 +174,56 @@ public final class WebhookVerifier {
             throw new InvalidSignatureException("method=" + (method == null ? "" : method)
                     + " host=" + host(uri) + " target=" + requestTarget(uri));
         }
+    }
+
+    /**
+     * Verifies a notification webhook delivery and decodes its client
+     * notification event.
+     *
+     * @param method the HTTP method
+     * @param uri the full request URI
+     * @param headers the request headers; looked up case-insensitively
+     * @param body the exact raw request body bytes
+     * @return the decoded notification event
+     * @throws InvalidSignatureException when the signature does not match
+     * @throws PayloadTooLargeException when the body exceeds the configured limit
+     * @throws WebhookException when required headers are missing or the request is otherwise unusable
+     * @throws sh.corbie.mail.notify.NotificationDecodeException when the body is not a valid notification payload
+     */
+    public NotificationEvent verifyEvent(String method, URI uri, Map<String, String> headers,
+                                         byte[] body) {
+        verify(method, uri, headers, body);
+        Map<String, String> lookup = normalize(headers);
+        String kind = header(lookup, HEADER_EVENT);
+        if (kind.isEmpty()) {
+            throw new WebhookException("missing event header");
+        }
+        return NotifyDecoder.decodeEvent(kind, body);
+    }
+
+    /**
+     * Alias for {@link #verifyEvent(String, URI, Map, byte[])}.
+     *
+     * @param method the HTTP method
+     * @param uri the full request URI
+     * @param headers the request headers
+     * @param body the exact raw request body bytes
+     * @return the decoded notification event
+     */
+    public NotificationEvent verifyNotification(String method, URI uri, Map<String, String> headers,
+                                                byte[] body) {
+        return verifyEvent(method, uri, headers, body);
+    }
+
+    /**
+     * Decodes a notification event from an event kind and raw JSON body.
+     *
+     * @param kind the event type
+     * @param body the raw JSON body
+     * @return the decoded notification event
+     */
+    public static NotificationEvent decodeEvent(String kind, byte[] body) {
+        return NotifyDecoder.decodeEvent(kind, body);
     }
 
     private String secretFor(String kid) {

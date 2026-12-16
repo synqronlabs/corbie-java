@@ -48,7 +48,7 @@ public final class ScriptSimulationResult {
         return skipped;
     }
 
-    /** the script's {@code mx.log} lines */
+    /** the script's {@code corbie.log} lines */
     public List<String> log() {
         return log;
     }
@@ -58,7 +58,7 @@ public final class ScriptSimulationResult {
         return fault;
     }
 
-    /** every {@code mx.http} audit record */
+    /** every {@code corbie.http} audit record */
     public List<ScriptHTTPCall> httpCalls() {
         return httpCalls;
     }
@@ -102,9 +102,9 @@ public final class ScriptSimulationResult {
      * @param defaultApplied whether the listener-type default applied because the * script staged no terminal, or a submission script * faulted. An MTA script fault defers instead, so it is * false there.
      * @param intents non-terminal effects that executed with the terminal, in call order
      * @param skipped non-terminal effects skipped by an execution-time check
-     * @param log the script's {@code mx.log} lines
+     * @param log the script's {@code corbie.log} lines
      * @param fault the fault that made the default apply, when one occurred
-     * @param httpCalls every {@code mx.http} audit record
+     * @param httpCalls every {@code corbie.http} audit record
      * @param trace host-operation trace
      * @param durationUs durationUs
      */

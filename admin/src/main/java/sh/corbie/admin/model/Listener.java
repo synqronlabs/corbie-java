@@ -6,6 +6,7 @@ import sh.corbie.admin.client.ListenerCredentialsClient;
 import sh.corbie.admin.client.RoutingScriptsClient;
 import sh.corbie.admin.client.SendingDomainPoliciesClient;
 import sh.corbie.admin.client.ListenerMtaRateLimitClient;
+import sh.corbie.admin.client.WebhookSubscriptionsClient;
 
 import java.io.IOException;
 import java.util.function.Consumer;
@@ -266,6 +267,15 @@ public final class Listener extends Entity<ListenerData> {
      */
     public ListenerCredentialsClient credentials() {
         return new ListenerCredentialsClient(client, path + "/credentials");
+    }
+
+    /**
+     * Returns a client for the listener's webhook subscriptions.
+     *
+     * @return the webhook-subscriptions client
+     */
+    public WebhookSubscriptionsClient webhookSubscriptions() {
+        return WebhookSubscriptionsClient.forListener(client, path);
     }
 
     /**

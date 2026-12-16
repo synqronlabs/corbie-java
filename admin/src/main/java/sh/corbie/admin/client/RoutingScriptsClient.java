@@ -77,7 +77,7 @@ public final class RoutingScriptsClient {
     /**
      * Saves a new draft revision and validates it immediately.
      *
-     * @param source Lua 5.4 source defining {@code function handle(mail, mx)}
+     * @param source Lua 5.4 source defining {@code function handle(mail, corbie)}
      * @return the saved draft
      * @throws IOException if the request fails or is interrupted
      */
@@ -134,7 +134,7 @@ public final class RoutingScriptsClient {
     /**
      * Runs a revision in the production sandbox against a synthesized fixture.
      *
-     * <p>No real HTTP request is made: {@code mx.http} answers from the supplied
+     * <p>No real HTTP request is made: {@code corbie.http} answers from the supplied
      * stubs, and recipient sets come from the request. Nothing is delivered or
      * stored.
      *

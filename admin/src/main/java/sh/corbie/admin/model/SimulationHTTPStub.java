@@ -7,7 +7,7 @@ import java.util.Objects;
 import java.util.Map;
 
 /**
- * The response an {@code mx.http} call receives during a simulated run. The
+ * The response an {@code corbie.http} call receives during a simulated run. The
  * simulator never performs a real request.
  *
  */

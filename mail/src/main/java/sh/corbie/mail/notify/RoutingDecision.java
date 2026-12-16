@@ -56,7 +56,7 @@ public final class RoutingDecision {
         return skipped;
     }
 
-    /** the script's {@code mx.log} lines */
+    /** the script's {@code corbie.log} lines */
     public List<String> log() {
         return log;
     }
@@ -101,7 +101,7 @@ public final class RoutingDecision {
      * @param scriptRevision the published revision number; zero when none ran
      * @param intents non-terminal effects that executed with the terminal, in call order
      * @param skipped non-terminal effects skipped by an execution-time check
-     * @param log the script's {@code mx.log} lines
+     * @param log the script's {@code corbie.log} lines
      * @param fault the fault that made the listener-type default apply
      * @param httpCalls httpCalls
      */

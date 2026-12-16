@@ -10,16 +10,10 @@ import java.util.Objects;
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
 public final class SendingDomainPolicyGrantRequest {
     private final String domainId;
-    private final SendingDomainSubdomainScope subdomainScope;
 
     /** identifier of the granted domain */
     public String domainId() {
         return domainId;
-    }
-
-    /** {@code exact} or {@code include_subdomains} */
-    public SendingDomainSubdomainScope subdomainScope() {
-        return subdomainScope;
     }
 
     @Override
@@ -31,34 +25,30 @@ public final class SendingDomainPolicyGrantRequest {
             return false;
         }
         SendingDomainPolicyGrantRequest that = (SendingDomainPolicyGrantRequest) o;
-        return Objects.equals(this.domainId, that.domainId)
-                && Objects.equals(this.subdomainScope, that.subdomainScope);
+        return Objects.equals(this.domainId, that.domainId);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.domainId, this.subdomainScope);
+        return Objects.hash(this.domainId);
     }
 
     @Override
     public String toString() {
-        return "SendingDomainPolicyGrantRequest[" + "domainId=" + this.domainId + ", " + "subdomainScope=" + this.subdomainScope + "]";
+        return "SendingDomainPolicyGrantRequest[domainId=" + this.domainId + "]";
     }
 
     /**
      * Creates a new SendingDomainPolicyGrantRequest.
      *
      * @param domainId identifier of the granted domain
-     * @param subdomainScope {@code exact} or {@code include_subdomains}
      * @throws IllegalArgumentException if the domain identifier is missing or not
-     *         a UUID, or the subdomain scope is missing
+     *         a UUID
      */
     @JsonCreator
-    public SendingDomainPolicyGrantRequest(String domainId, SendingDomainSubdomainScope subdomainScope) {
+    public SendingDomainPolicyGrantRequest(String domainId) {
         RequestSupport.requireUuid(domainId, "domain_id");
-        RequestSupport.require(subdomainScope, "subdomain_scope");
         this.domainId = domainId;
-        this.subdomainScope = subdomainScope;
     }
 
     /**
@@ -73,7 +63,6 @@ public final class SendingDomainPolicyGrantRequest {
     /** Builds {@link SendingDomainPolicyGrantRequest} instances. */
     public static final class Builder {
         private String domainId;
-        private SendingDomainSubdomainScope subdomainScope;
 
         /**
          * Sets the granted domain identifier.
@@ -87,24 +76,12 @@ public final class SendingDomainPolicyGrantRequest {
         }
 
         /**
-         * Sets the subdomain scope.
-         *
-         * @param subdomainScope {@code exact} or {@code include_subdomains}
-         * @return this builder
-         */
-        public Builder subdomainScope(SendingDomainSubdomainScope subdomainScope) {
-            this.subdomainScope = subdomainScope;
-            return this;
-        }
-
-        /**
          * Builds the request.
          *
          * @return a new request
-         * @throws IllegalArgumentException when a field is missing or invalid
          */
         public SendingDomainPolicyGrantRequest build() {
-            return new SendingDomainPolicyGrantRequest(domainId, subdomainScope);
+            return new SendingDomainPolicyGrantRequest(domainId);
         }
     }
 }

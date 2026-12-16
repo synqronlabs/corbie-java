@@ -12,7 +12,6 @@ public final class SendingDomainPolicyGrant {
     private final String domainId;
     private final String domainName;
     private final DomainStatus domainStatus;
-    private final SendingDomainSubdomainScope subdomainScope;
 
     /** identifier of the granted domain */
     public String domainId() {
@@ -29,11 +28,6 @@ public final class SendingDomainPolicyGrant {
         return domainStatus;
     }
 
-    /** {@code exact} or {@code include_subdomains} */
-    public SendingDomainSubdomainScope subdomainScope() {
-        return subdomainScope;
-    }
-
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -45,18 +39,18 @@ public final class SendingDomainPolicyGrant {
         SendingDomainPolicyGrant that = (SendingDomainPolicyGrant) o;
         return Objects.equals(this.domainId, that.domainId)
                 && Objects.equals(this.domainName, that.domainName)
-                && Objects.equals(this.domainStatus, that.domainStatus)
-                && Objects.equals(this.subdomainScope, that.subdomainScope);
+                && Objects.equals(this.domainStatus, that.domainStatus);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.domainId, this.domainName, this.domainStatus, this.subdomainScope);
+        return Objects.hash(this.domainId, this.domainName, this.domainStatus);
     }
 
     @Override
     public String toString() {
-        return "SendingDomainPolicyGrant[" + "domainId=" + this.domainId + ", " + "domainName=" + this.domainName + ", " + "domainStatus=" + this.domainStatus + ", " + "subdomainScope=" + this.subdomainScope + "]";
+        return "SendingDomainPolicyGrant[domainId=" + this.domainId + ", domainName="
+                + this.domainName + ", domainStatus=" + this.domainStatus + "]";
     }
 
     /**
@@ -65,13 +59,11 @@ public final class SendingDomainPolicyGrant {
      * @param domainId identifier of the granted domain
      * @param domainName human-readable domain name
      * @param domainStatus {@code pending}, {@code verified}, or {@code suspended}
-     * @param subdomainScope {@code exact} or {@code include_subdomains}
      */
     @JsonCreator
-    public SendingDomainPolicyGrant(String domainId, String domainName, DomainStatus domainStatus, SendingDomainSubdomainScope subdomainScope) {
+    public SendingDomainPolicyGrant(String domainId, String domainName, DomainStatus domainStatus) {
         this.domainId = domainId;
         this.domainName = domainName;
         this.domainStatus = domainStatus;
-        this.subdomainScope = subdomainScope;
     }
 }

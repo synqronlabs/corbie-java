@@ -23,7 +23,7 @@ public final class SimulateScriptRevisionRequest {
         return fixture;
     }
 
-    /** responses {@code mx.http} calls receive (at most two) */
+    /** responses {@code corbie.http} calls receive (at most two) */
     public List<SimulationHTTPStub> httpStubs() {
         return httpStubs;
     }
@@ -58,7 +58,7 @@ public final class SimulateScriptRevisionRequest {
      * Creates a new SimulateScriptRevisionRequest.
      *
      * @param fixture synthesized message
-     * @param httpStubs responses {@code mx.http} calls receive (at most two)
+     * @param httpStubs responses {@code corbie.http} calls receive (at most two)
      * @param recipientSets recipientSets
      */
     @JsonCreator

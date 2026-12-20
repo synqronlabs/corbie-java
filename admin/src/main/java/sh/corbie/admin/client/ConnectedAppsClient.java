@@ -30,11 +30,13 @@ public final class ConnectedAppsClient {
     }
 
     /**
-     * Lists live installations, newest first.
+     * Lists installed apps, newest approval first.
      *
-     * <p>The endpoint is not paginated.
+     * <p>Revoked installations stay in the list as history; {@link
+     * ConnectedAppInstallation#status()} tells them apart from the active one.
+     * The endpoint is not paginated.
      *
-     * @return every live installation
+     * @return every installation, active and revoked
      * @throws IOException if the request fails or is interrupted
      */
     public List<ConnectedAppInstallation> list() throws IOException {
@@ -44,6 +46,9 @@ public final class ConnectedAppsClient {
     /**
      * Revokes an installation. Access ends immediately; the revoked grant is
      * retained as history.
+     *
+     * <p>Revoking an installation that is already revoked is a conflict
+     * ({@code connected_app_already_revoked}).
      *
      * @param installationId installation identifier
      * @throws IOException if the request fails or is interrupted

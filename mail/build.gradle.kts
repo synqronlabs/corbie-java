@@ -4,8 +4,8 @@
 // the official NATS client for the notification consumer; SMTP submission
 // itself is pure JDK.
 dependencies {
-    implementation("com.fasterxml.jackson.core:jackson-databind:2.22.2")
-    implementation("com.fasterxml.jackson.module:jackson-module-parameter-names:2.22.2")
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.23.1")
+    implementation("com.fasterxml.jackson.module:jackson-module-parameter-names:2.23.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation("io.nats:jnats:2.26.4")
+    implementation("io.nats:jnats:2.27.0")
 }

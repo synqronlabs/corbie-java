@@ -12,7 +12,7 @@ import org.gradle.plugins.signing.SigningExtension
 
 allprojects {
     group = "sh.corbie"
-    version = providers.gradleProperty("releaseVersion").getOrElse("5.0.0-jdk8")
+    version = providers.gradleProperty("releaseVersion").getOrElse("5.1.0-jdk8")
 
     repositories {
         mavenCentral()

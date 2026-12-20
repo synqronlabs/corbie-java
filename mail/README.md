@@ -7,7 +7,7 @@ notification webhook deliveries, consumes client notification events over NATS,
 and submits recipient feedback.
 
 - Group / artifact: `sh.corbie` / `mail-jdk8`
-- Current version: `5.0.0-jdk8`
+- Current version: `5.1.0-jdk8`
 - JavaDoc: https://synqronlabs.github.io/corbie-java/mail/
 - Requirements: **Java 8+** (Gradle compiles, tests, and documents on a JDK 8 toolchain).
 - Runtime dependencies: `com.fasterxml.jackson.core:jackson-databind` (endpoint,
@@ -57,7 +57,7 @@ repositories {
 }
 
 dependencies {
-    implementation("sh.corbie:mail-jdk8:5.0.0-jdk8")
+    implementation("sh.corbie:mail-jdk8:5.1.0-jdk8")
 }
 ```
 
@@ -67,7 +67,7 @@ dependencies {
 <dependency>
     <groupId>sh.corbie</groupId>
     <artifactId>mail-jdk8</artifactId>
-    <version>5.0.0-jdk8</version>
+    <version>5.1.0-jdk8</version>
 </dependency>
 ```
 
@@ -82,7 +82,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.synqronlabs.corbie-java:mail:5.0.0-jdk8")
+    implementation("com.github.synqronlabs.corbie-java:mail:5.1.0-jdk8")
     // Latest main build:  ...:mail:main-SNAPSHOT
     // Or pin a commit:    ...:mail:<commit-sha>
 }

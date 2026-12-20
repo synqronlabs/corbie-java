@@ -131,6 +131,8 @@ class RoutingScriptsClientTest {
         ScriptSimulationResult result = scripts.simulate(3, SimulateScriptRevisionRequest.empty());
         assertEquals(ScriptIntentKind.REJECT, result.terminal().kind());
         assertEquals(1, result.intents().size());
+        assertEquals(1, result.httpCalls().size());
+        assertEquals(800L, result.httpCalls().get(0).timeoutMs());
 
         scripts.publish(3);
         assertEquals("/v1/tenants/acme/listeners/l1/script/revisions/3/publish", path.get());
@@ -179,8 +181,11 @@ class RoutingScriptsClientTest {
         return "{\"revision\":3,\"terminal\":{\"kind\":\"reject\",\"code\":550,"
                 + "\"enhanced\":\"5.7.1\",\"text\":\"no\"},\"default_applied\":false,"
                 + "\"intents\":[{\"kind\":\"header.set\",\"header\":\"X-Test\",\"value\":\"1\"}],"
-                + "\"skipped\":[],\"log\":[\"checked\"],\"http_calls\":[],\"trace\":[],"
-                + "\"duration_us\":12}";
+                + "\"skipped\":[],\"log\":[\"checked\"],"
+                + "\"http_calls\":[{\"endpoint\":\"https://example.test/check\","
+                + "\"status\":200,\"duration_ms\":12,\"timeout_ms\":800,"
+                + "\"request_bytes\":10,\"response_bytes\":20}],"
+                + "\"trace\":[],\"duration_us\":12}";
     }
 
     private static String exportedJSON() {

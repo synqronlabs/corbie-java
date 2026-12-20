@@ -29,7 +29,7 @@ public final class ListenerScript {
         return listenerType;
     }
 
-    /** whether {@code mail.body:text()} may read the spooled body (MTA only) */
+    /** whether the {@code mail.body} methods may read the spooled message (MTA only) */
     public boolean bodyAccess() {
         return bodyAccess;
     }
@@ -65,7 +65,11 @@ public final class ListenerScript {
      *
      * @param listenerId owning listener identifier
      * @param listenerType submission or MTA
-     * @param bodyAccess whether {@code mail.body:text()} may read the spooled body (MTA only)
+     * @param bodyAccess whether the {@code mail.body} methods may read the spooled
+     *                   message (MTA only). A script that uses {@code mail.body}
+     *                   cannot be published or simulated while this is false, and
+     *                   it cannot be turned off while the live script uses
+     *                   {@code mail.body}
      * @param published published
      */
     @JsonCreator

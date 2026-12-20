@@ -12,7 +12,7 @@ It mirrors the same `/v1` surface the customer dashboard uses, with typed
 request/response models and a small dependency footprint (Jackson only).
 
 - Group / artifact: `sh.corbie` / `admin-jdk8`
-- Current version: `5.0.0-jdk8`
+- Current version: `5.1.0-jdk8`
 - JavaDoc: https://synqronlabs.github.io/corbie-java/admin/
 - Requirements: **Java 8+** (Gradle compiles, tests, and documents on a JDK 8 toolchain).
 - Runtime dependencies: `com.fasterxml.jackson.core:jackson-databind` and `com.squareup.okhttp3:okhttp`
@@ -36,7 +36,7 @@ repositories {
 }
 
 dependencies {
-    implementation("sh.corbie:admin-jdk8:5.0.0-jdk8")
+    implementation("sh.corbie:admin-jdk8:5.1.0-jdk8")
 }
 ```
 
@@ -46,7 +46,7 @@ dependencies {
 <dependency>
     <groupId>sh.corbie</groupId>
     <artifactId>admin-jdk8</artifactId>
-    <version>5.0.0-jdk8</version>
+    <version>5.1.0-jdk8</version>
 </dependency>
 ```
 
@@ -61,7 +61,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.synqronlabs.corbie-java:admin:5.0.0-jdk8")
+    implementation("com.github.synqronlabs.corbie-java:admin:5.1.0-jdk8")
     // Latest main build:  ...:admin:main-SNAPSHOT
     // Or pin a commit:    ...:admin:<commit-sha>
 }
@@ -621,7 +621,11 @@ listener.updateNotifications(true);
 `ScriptRevisionQuery`: `pageSize(int)`, `pageToken(String)`, `list()`.
 
 `ListenerScript` data: `listenerId()`, `listenerType()`, `bodyAccess()`,
-`published()`.
+`published()`. Body access enables the `mail.body` methods, which read the
+spooled message within per-method caps. Submission listeners cannot enable it,
+a script that uses `mail.body` cannot be published or simulated while body
+access is off, and body access cannot be turned off while the live script uses
+`mail.body`.
 `ScriptRevision` data: `id()`, `listenerId()`, `revision()`, `status()`,
 `publishable()`, `source()`, `sourceSha256()`, `schemaVersion()`,
 `dependencies()`, `diagnostics()`, `createdBy()`, `createdAt()`,
@@ -629,6 +633,9 @@ listener.updateNotifications(true);
 `ScriptRevisionSummary` is the same metadata without the source.
 `ScriptSimulationResult` reports `terminal()`, `defaultApplied()`, `intents()`,
 `skipped()`, `log()`, `fault()`, `httpCalls()`, `trace()`, and `durationUs()`.
+Each `ScriptHTTPCall` includes the applied `timeoutMs()` along with
+`endpoint()`, `status()`, `durationMs()`, `requestBytes()`, `responseBytes()`,
+and `error()`.
 `SimulationFixture` can synthesize the text/plain body, the HTML body
 (`bodyHtml()`, read by `mail.body:links()` and used as a text fallback), and up to
 32 attachment metadata entries (`attachments()`, reported by
@@ -980,10 +987,13 @@ subscription.replace(ReplaceWebhookSubscriptionRequest.builder()
 | `void revoke(String installationId)` | `DELETE .../connected-apps/{installation_id}` |
 
 `ConnectedAppInstallation` data: `id()`, `appName()`, `clientId()`,
-`scopes()`, `approvedAt()`, `lastUsedAt()`. Listing needs
-`connected_apps.read`; revoking needs `connected_apps.write`. The endpoint is
-not paginated, and revoking ends access immediately while retaining the grant
-as history.
+`scopes()`, `status()`, `approvedAt()`, `revokedAt()`, `lastUsedAt()`.
+Listing needs `connected_apps.read`; revoking needs `connected_apps.write`. The
+endpoint is not paginated. Revoked installations stay in the list as history;
+`status()` is `ConnectedAppInstallationStatus.ACTIVE` or `REVOKED` and tells
+them apart from the active one. Revoking ends access immediately and retains
+the grant as history; revoking an already revoked installation fails with a
+conflict (`connected_app_already_revoked`).
 
 ```java
 for (ConnectedAppInstallation installation : ws.connectedApps().list()) {
@@ -1181,7 +1191,8 @@ records include:
   `RollbackListenerScriptRequest`, `UpdateListenerScriptBodyAccessRequest`,
   `ExportedListenerScript`, `SimulationFixture`, `SimulationHeader`,
   `SimulationAttachment`, `SimulationHTTPStub`, `SimulateScriptRevisionRequest`.
-- Connected applications: `ConnectedAppInstallation`.
+- Connected applications: `ConnectedAppInstallation`,
+  `ConnectedAppInstallationStatus`.
 - Listener credentials: `ListenerCredential`, `ListenerCredentialData`,
   `IssuedListenerCredential`.
 - Sending-domain policy: `SendingDomainPolicy`, `SendingDomainPolicyGrant`,

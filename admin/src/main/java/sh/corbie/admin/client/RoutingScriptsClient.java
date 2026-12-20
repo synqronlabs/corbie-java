@@ -187,11 +187,13 @@ public final class RoutingScriptsClient {
     }
 
     /**
-     * Opts an MTA listener's script in or out of reading the spooled
-     * text/plain body with {@code mail.body:text()}.
+     * Opts an MTA listener's script in or out of the {@code mail.body}
+     * methods, which read the spooled message within per-method caps.
      *
-     * <p>Submission listeners cannot enable body access; the control plane
-     * rejects the request.
+     * <p>Submission listeners cannot enable body access, a script that uses
+     * {@code mail.body} cannot be published or simulated while body access is
+     * off, and body access cannot be turned off while the live script uses
+     * {@code mail.body}.
      *
      * @param enabled whether body access is enabled
      * @return the updated listener script

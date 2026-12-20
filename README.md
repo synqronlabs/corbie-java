@@ -58,8 +58,8 @@ repositories {
 }
 
 dependencies {
-    implementation("sh.corbie:mail-jdk8:5.0.0-jdk8")    // send & receive mail
-    implementation("sh.corbie:admin-jdk8:5.0.0-jdk8")   // control-plane API
+    implementation("sh.corbie:mail-jdk8:5.1.0-jdk8")    // send & receive mail
+    implementation("sh.corbie:admin-jdk8:5.1.0-jdk8")   // control-plane API
 }
 ```
 
@@ -70,12 +70,12 @@ dependencies {
     <dependency>
         <groupId>sh.corbie</groupId>
         <artifactId>mail-jdk8</artifactId>
-        <version>5.0.0-jdk8</version>
+        <version>5.1.0-jdk8</version>
     </dependency>
     <dependency>
         <groupId>sh.corbie</groupId>
         <artifactId>admin-jdk8</artifactId>
-        <version>5.0.0-jdk8</version>
+        <version>5.1.0-jdk8</version>
     </dependency>
 </dependencies>
 ```

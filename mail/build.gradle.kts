@@ -3,6 +3,6 @@
 // feedback payloads and the official NATS client for the notification consumer;
 // SMTP submission itself is pure JDK.
 dependencies {
-    implementation("com.fasterxml.jackson.core:jackson-databind:2.22.2")
-    implementation("io.nats:jnats:2.26.4")
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.23.1")
+    implementation("io.nats:jnats:2.27.0")
 }

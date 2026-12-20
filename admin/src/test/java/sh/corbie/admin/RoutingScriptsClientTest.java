@@ -135,6 +135,8 @@ class RoutingScriptsClientTest {
         assertEquals("/v1/tenants/acme/listeners/l1/script/revisions/3/simulate", path.get());
         assertEquals(ScriptIntentKind.REJECT, result.terminal().kind());
         assertEquals(1, result.intents().size());
+        assertEquals(1, result.httpCalls().size());
+        assertEquals(800L, result.httpCalls().get(0).timeoutMs());
 
         assertEquals(ScriptRevisionStatus.PUBLISHED, scripts.publish(3).published().status());
         assertEquals("/v1/tenants/acme/listeners/l1/script/revisions/3/publish", path.get());
@@ -190,7 +192,10 @@ class RoutingScriptsClientTest {
                 {"revision":3,
                  "terminal":{"kind":"reject","code":550,"enhanced":"5.7.1","text":"no"},
                  "default_applied":false,"intents":[{"kind":"header.set","header":"X-Test","value":"1"}],
-                 "skipped":[],"log":["checked"],"http_calls":[],"trace":[],"duration_us":12}""";
+                 "skipped":[],"log":["checked"],
+                 "http_calls":[{"endpoint":"https://example.test/check","status":200,
+                 "duration_ms":12,"timeout_ms":800,"request_bytes":10,"response_bytes":20}],
+                 "trace":[],"duration_us":12}""";
     }
 
     private static String exportedJSON() {

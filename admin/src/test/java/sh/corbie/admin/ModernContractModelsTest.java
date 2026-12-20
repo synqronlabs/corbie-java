@@ -2,6 +2,7 @@ package sh.corbie.admin;
 
 import sh.corbie.admin.model.AutoReplyTemplateContent;
 import sh.corbie.admin.model.ConnectedAppInstallation;
+import sh.corbie.admin.model.ConnectedAppInstallationStatus;
 import sh.corbie.admin.model.EffectiveTenantQuotas;
 import sh.corbie.admin.model.InboundRoutingOutcome;
 import sh.corbie.admin.model.InboundRoutingOutcomeDisposition;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ModernContractModelsTest {
@@ -94,13 +96,27 @@ class ModernContractModelsTest {
     void mapsTheConnectedAppInstallationFields() throws Exception {
         ConnectedAppInstallation installation = client.json().readValue("""
                 {"id":"i1","app_name":"Risk bot","client_id":"client-1",
-                 "scopes":["connected_apps.read"],"approved_at":"2026-01-01T00:00:00Z",
-                 "last_used_at":null}""",
+                 "scopes":["connected_apps.read"],"status":"active",
+                 "approved_at":"2026-01-01T00:00:00Z","last_used_at":null}""",
                 ConnectedAppInstallation.class);
         assertEquals("Risk bot", installation.appName());
         assertEquals("client-1", installation.clientId());
         assertEquals("connected_apps.read", installation.scopes().get(0));
+        assertEquals(ConnectedAppInstallationStatus.ACTIVE, installation.status());
         assertEquals("2026-01-01T00:00:00Z", installation.approvedAt());
+        assertNull(installation.revokedAt());
+    }
+
+    @Test
+    void mapsTheRevokedConnectedAppInstallationFields() throws Exception {
+        ConnectedAppInstallation installation = client.json().readValue("""
+                {"id":"i2","app_name":"Legacy","client_id":"client-2",
+                 "scopes":[],"status":"revoked",
+                 "approved_at":"2025-12-01T00:00:00Z",
+                 "revoked_at":"2026-02-01T00:00:00Z","last_used_at":null}""",
+                ConnectedAppInstallation.class);
+        assertEquals(ConnectedAppInstallationStatus.REVOKED, installation.status());
+        assertEquals("2026-02-01T00:00:00Z", installation.revokedAt());
     }
 
     @Test

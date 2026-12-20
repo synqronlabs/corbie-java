@@ -9,7 +9,9 @@ import java.util.List;
  * @param appName application display name
  * @param clientId application's OAuth client identifier
  * @param scopes permissions granted to the installation
+ * @param status installation lifecycle state
  * @param approvedAt approval timestamp
+ * @param revokedAt when the installation was revoked, present only when revoked
  * @param lastUsedAt last authenticated call, when the application has called
  */
 public record ConnectedAppInstallation(
@@ -17,7 +19,9 @@ public record ConnectedAppInstallation(
         String appName,
         String clientId,
         List<String> scopes,
+        ConnectedAppInstallationStatus status,
         String approvedAt,
+        String revokedAt,
         String lastUsedAt) {
 
     /**

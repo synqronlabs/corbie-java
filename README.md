@@ -59,8 +59,8 @@ repositories {
 }
 
 dependencies {
-    implementation("sh.corbie:mail:5.0.0")    // send & receive mail
-    implementation("sh.corbie:admin:5.0.0")   // control-plane API
+    implementation("sh.corbie:mail:5.1.0")    // send & receive mail
+    implementation("sh.corbie:admin:5.1.0")   // control-plane API
 }
 ```
 
@@ -71,12 +71,12 @@ dependencies {
     <dependency>
         <groupId>sh.corbie</groupId>
         <artifactId>mail</artifactId>
-        <version>5.0.0</version>
+        <version>5.1.0</version>
     </dependency>
     <dependency>
         <groupId>sh.corbie</groupId>
         <artifactId>admin</artifactId>
-        <version>5.0.0</version>
+        <version>5.1.0</version>
     </dependency>
 </dependencies>
 ```

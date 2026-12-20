@@ -7,7 +7,7 @@ notification webhook deliveries, consumes client notification events over NATS,
 and submits recipient feedback.
 
 - Group / artifact: `sh.corbie` / `mail`
-- Current version: `5.0.0`
+- Current version: `5.1.0`
 - JavaDoc: https://synqronlabs.github.io/corbie-java/mail/
 - Requirements: **Java 17+** (this `main` branch). For Java 8+, use the
   [`jdk8` branch](https://github.com/synqronlabs/corbie-java/tree/jdk8) and the
@@ -58,7 +58,7 @@ repositories {
 }
 
 dependencies {
-    implementation("sh.corbie:mail:5.0.0")
+    implementation("sh.corbie:mail:5.1.0")
 }
 ```
 
@@ -68,7 +68,7 @@ dependencies {
 <dependency>
     <groupId>sh.corbie</groupId>
     <artifactId>mail</artifactId>
-    <version>5.0.0</version>
+    <version>5.1.0</version>
 </dependency>
 ```
 
@@ -83,7 +83,7 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.synqronlabs.corbie-java:mail:5.0.0")
+    implementation("com.github.synqronlabs.corbie-java:mail:5.1.0")
     // Latest main build:  ...:mail:main-SNAPSHOT
     // Or pin a commit:    ...:mail:<commit-sha>
 }
